@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2B4A8B">
+<meta name="robots" content="noindex">
+<title>Klavierschule im Garten · Prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+/* Prototyp 24.10.2026: Online-Klavierschule als Haus im Garten. Empfang offen, Kabinett per persönlichem Link (#k=…) */
+:root{
+  --paper:#F3F1EA; --ink:#1E2740; --ink-soft:#56607a; --ai:#2B4A8B; --plum:#953B60; --saffron:#D99A1E; --moss:#5C7D3A;
+  --line:rgba(30,39,64,.15); --stitch:rgba(43,74,139,.3);
+  --f-d:"Fraunces",Georgia,serif; --f-b:"Nunito Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{font-family:var(--f-b);color:var(--ink);background:#7cc35c;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.scene{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;color:#fff;text-shadow:0 1px 3px rgba(20,40,80,.5);z-index:2;pointer-events:none}
+.brand{font:700 19px/1.15 var(--f-d);letter-spacing:.02em}
+.brand small{display:block;font:600 10px/1.4 var(--f-b);letter-spacing:.2em;text-transform:uppercase;opacity:.9}
+.top-r{display:flex;gap:8px;pointer-events:auto}
+.chip{border:0;border-radius:999px;background:rgba(20,30,60,.35);color:#fff;font:700 12px/1 var(--f-b);padding:9px 11px;cursor:pointer;backdrop-filter:blur(3px)}
+.chip.on{background:#fff;color:var(--plum)}
+.proto{position:absolute;left:12px;bottom:10px;z-index:2;font:700 10px/1 var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(149,59,96,.85);padding:5px 8px;border-radius:4px}
+.sheet{position:relative;flex:none;background:var(--paper);border-radius:14px 14px 0 0;margin:-14px 0 0;padding:14px 16px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(20,40,80,.18);z-index:3}
+.card{position:relative;padding:12px 12px 10px;max-height:50vh;overflow:auto}
+@media (max-height:700px){h2{font-size:20px;margin:4px 0 6px}p{font-size:13.5px;line-height:1.45}.list li{padding:3px 0;font-size:13px}.kb{height:80px}.top{padding:8px 12px}}
+.card::before{content:"";position:absolute;inset:0;border:1.5px dashed var(--stitch);border-radius:8px;pointer-events:none}
+.eyebrow{font:800 10.5px/1 var(--f-b);letter-spacing:.2em;text-transform:uppercase;color:var(--ai)}
+h2{font:700 clamp(21px,6vw,26px)/1.2 var(--f-d);margin:6px 0 8px}
+p{font-size:14.5px;line-height:1.55;margin:0 0 8px}
+.soft{color:var(--ink-soft);font-size:13px}
+.ph{background:#fff3c4;border-radius:3px;padding:0 4px;font-weight:700;color:#7a5a00}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:0;border-radius:999px;background:var(--plum);color:#fff;font:800 14px/1 var(--f-b);padding:12px 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:#fff;color:var(--ai);box-shadow:inset 0 0 0 1.5px var(--ai)}
+.list{margin:4px 0 8px;padding:0;list-style:none}
+.list li{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.45;padding:5px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.list i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ai);color:#fff;font:800 12px/24px var(--f-b);text-align:center}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.arr{width:44px;height:44px;border-radius:50%;border:0;background:var(--ai);color:#fff;font-size:20px;cursor:pointer}
+.arr:disabled{opacity:.25}
+.dots{display:flex;gap:6px;align-items:center;flex-direction:column}
+.dots span{display:flex;gap:6px}
+.dots b{width:7px;height:7px;border-radius:50%;background:rgba(30,39,64,.22)}
+.dots b.on{background:var(--ai);width:18px;border-radius:4px}
+.dots em{font:700 11.5px/1 var(--f-b);font-style:normal;color:var(--ink-soft)}
+/* mini keyboard */
+.kb{display:flex;position:relative;height:96px;margin:8px 0 6px;user-select:none;touch-action:manipulation}
+.kb .w{flex:1;background:#fff;border:1.5px solid #c9ccd6;border-radius:0 0 6px 6px;margin-right:-1.5px;position:relative;display:flex;align-items:flex-end;justify-content:center;font:800 11px/1 var(--f-b);color:#9aa1b4;padding-bottom:6px;cursor:pointer}
+.kb .w.hint{background:#e8eefc}
+.kb .w.hit{background:var(--saffron);color:#fff}
+.kb .k{position:absolute;top:0;width:9%;height:58%;background:#1e2740;border-radius:0 0 4px 4px;z-index:2;pointer-events:none}
+.fing{font:800 13px/1 var(--f-b);color:var(--plum)}
+.video{position:relative;height:78px;border-radius:8px;background:linear-gradient(135deg,#2b4a8b,#953b60);display:flex;align-items:center;justify-content:center;color:#fff;margin:6px 0 8px;overflow:hidden}
+.video b{font:700 15px/1.3 var(--f-d);text-align:center;padding:0 14px}
+.video .play{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--plum);display:flex;align-items:center;justify-content:center;font-size:16px}
+.steps label{display:flex;gap:9px;align-items:center;font-size:13.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.steps input{width:20px;height:20px;accent-color:var(--moss)}
+.pgarden{display:flex;gap:4px;align-items:flex-end;height:46px;padding:4px 6px;background:linear-gradient(#e9f4dd,#cfe6b8);border-radius:8px;margin:6px 0}
+.pgarden span{font-size:22px;line-height:1}
+.pgarden .empty{width:20px;height:6px;border-radius:3px;background:rgba(92,125,58,.25)}
+.lock{display:flex;gap:10px;align-items:center;background:#fff;border-radius:8px;padding:10px;box-shadow:inset 0 0 0 1.5px var(--line);margin:6px 0}
+.lock span{font-size:26px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 13px/1.3 var(--f-b);padding:9px 14px;border-radius:999px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="scene">
+    <svg id="svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6e8"/><stop offset="1" stop-color="#cfe6f5"/></linearGradient>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf6a"/><stop offset="1" stop-color="#5fae48"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="400" height="300" fill="url(#sky)"/>
+      <circle cx="330" cy="58" r="22" fill="#fff6d6" opacity=".9"/>
+      <g fill="#fff" opacity=".85"><ellipse cx="80" cy="60" rx="34" ry="11"/><ellipse cx="104" cy="54" rx="22" ry="10"/><ellipse cx="250" cy="40" rx="26" ry="8"/></g>
+      <path d="M0 190 C80 160 150 175 210 168 C280 160 330 150 400 165 L400 300 L0 300Z" fill="#9fd47c"/>
+      <path d="M0 215 C90 200 170 210 240 205 C310 200 350 196 400 205 L400 300 L0 300Z" fill="url(#hill)"/>
+      <!-- path to the door -->
+      <path d="M200 300 C196 270 206 250 200 222" stroke="#e8d9b8" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <!-- trees -->
+      <g><rect x="44" y="170" width="6" height="30" fill="#7a5a3a"/><circle cx="47" cy="160" r="22" fill="#4f9a3c"/><circle cx="36" cy="170" r="13" fill="#5aa845"/></g>
+      <g><rect x="344" y="168" width="6" height="32" fill="#7a5a3a"/><circle cx="347" cy="156" r="24" fill="#d4612f"/><circle cx="360" cy="168" r="13" fill="#e07a3c"/></g>
+      <!-- school house -->
+      <g id="house">
+        <rect x="128" y="120" width="144" height="102" rx="3" fill="#f6efe2" stroke="#1e2740" stroke-width="2"/>
+        <path d="M118 124 L200 70 L282 124 Z" fill="#953B60" stroke="#1e2740" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="200" cy="104" r="11" fill="#f6efe2" stroke="#1e2740" stroke-width="2"/>
+        <text x="200" y="109" text-anchor="middle" font-size="13" fill="#2B4A8B" font-family="Georgia">♪</text>
+        <g class="win" data-s="1"><rect x="142" y="136" width="30" height="26" rx="2"/></g>
+        <g class="win" data-s="2"><rect x="185" y="136" width="30" height="26" rx="2"/></g>
+        <g class="win" data-s="3"><rect x="228" y="136" width="30" height="26" rx="2"/></g>
+        <g class="win" data-s="4"><rect x="142" y="178" width="30" height="26" rx="2"/></g>
+        <g class="win" data-s="5"><rect x="224" y="178" width="28" height="26" rx="2"/></g>
+        <g class="win door" data-s="0"><rect x="187" y="176" width="26" height="46" rx="12"/></g>
+        <g class="win door2" data-s="6"><rect x="256" y="196" width="12" height="26" rx="2"/></g>
+      </g>
+      <circle id="halo" cx="200" cy="199" r="34" fill="url(#glow)"/>
+      <!-- practice flowers in front -->
+      <g id="flowers"></g>
+    </svg>
+    <div class="top"><div class="brand" id="brand">Klavierschule im Garten<small>Konstantin Lukinov</small></div>
+      <div class="top-r"><button class="chip" id="lang" type="button">RU</button><button class="chip" id="music" type="button">♪</button></div></div>
+    <div class="proto">Prototyp</div>
+  </div>
+  <div class="sheet"><div class="card" id="card"></div>
+    <div class="nav"><button class="arr" id="prev" type="button" aria-label="zurück">‹</button><div class="dots" id="dots"></div><button class="arr" id="next" type="button" aria-label="weiter">›</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let lang = store.get('schule-lang') || 'de';
+const T = (de, ru) => lang === 'ru' ? ru : de;
+const PH = (de, ru) => '<span class="ph">' + T(de, ru) + '</span>';
+
+/* ---------- Empfang: open to everyone ---------- */
+const ROOMS = [
+  {win:0, name:()=>T('Eingang','Вход'), html:()=>
+    '<div class="eyebrow">'+T('Willkommen','Добро пожаловать')+'</div><h2>'+T('Eine kleine Klavierschule – online','Маленькая школа фортепиано – онлайн')+'</h2>'+
+    '<p>'+T('Hier lernst du Klavier bei mir, live per Video. Zwischen den Stunden bekommst du kurze Video-Aufgaben – so weißt du jeden Tag genau, was und wie du üben sollst.',
+            'Здесь ты учишься играть на фортепиано у меня, вживую по видео. Между уроками ты получаешь короткие видео-задания – и каждый день точно знаешь, что и как заниматься.')+'</p>'+
+    '<p class="soft">'+T('Geh durchs Haus: jedes Fenster ist ein Raum.','Пройди по дому: каждое окно – комната.')+'</p>'+
+    '<div class="row"><button class="btn" data-go="next">'+T('Eintreten →','Войти →')+'</button></div>'},
+  {win:1, name:()=>T('Lehrer','Учитель'), html:()=>
+    '<div class="eyebrow">'+T('Dein Lehrer','Твой учитель')+'</div><h2>Konstantin Lukinov</h2>'+
+    '<p>'+T('Pianist, Komponist und Klavierlehrer in Augsburg, u. a. am Gymnasium bei St. Stephan. Mit dem Klaviertrio Talistrio auf Konzertreise in Japan.',
+            'Пианист, композитор и педагог в Аугсбурге, в том числе в гимназии St. Stephan. С фортепианным трио Talistrio – гастроли в Японии.')+'</p>'+
+    '<p class="soft">'+T('Sprachen:','Языки:')+' '+PH('Deutsch / Russisch – festlegen','немецкий / русский – решить')+'</p>'},
+  {win:2, name:()=>T('Unterricht','Занятия'), html:()=>
+    '<div class="eyebrow">'+T('So läuft es','Как это устроено')+'</div><h2>'+T('Stunde + Video-Hausaufgabe','Урок + видео-домашка')+'</h2>'+
+    '<ul class="list">'+
+    '<li><i>1</i><span>'+T('Live-Stunde per Video','Урок вживую по видео')+' – '+PH('30 / 45 Min., 1× pro Woche','30 / 45 мин, 1 раз в неделю')+'</span></li>'+
+    '<li><i>2</i><span>'+T('Danach: ein kurzes Video mit der Aufgabe – ich zeige langsam, worauf es ankommt.','После урока: короткое видео с заданием – медленно показываю, на что смотреть.')+'</span></li>'+
+    '<li><i>3</i><span>'+T('Täglich 3 kleine Schritte zum Abhaken. Jeder Übetag lässt in deinem Garten eine Blume wachsen.','Каждый день 3 маленьких шага с галочками. Каждый день занятий – новый цветок в твоём саду.')+'</span></li>'+
+    '<li><i>4</i><span>'+T('Du schickst eine Aufnahme, ich antworte vor der nächsten Stunde.','Ты присылаешь запись, я отвечаю до следующего урока.')+'</span></li></ul>'},
+  {win:3, name:()=>T('Probeaufgabe','Пробное задание'), html:()=>
+    '<div class="eyebrow">'+T('Zum Ausprobieren','Попробуй')+'</div><h2>'+T('Fünf Finger, fünf Töne','Пять пальцев, пять нот')+'</h2>'+
+    '<p class="soft">'+T('So sieht eine Video-Hausaufgabe aus – hier zum Mitspielen. Tippe die blauen Tasten von links nach rechts.','Так выглядит видео-домашка – здесь можно сыграть. Нажимай синие клавиши слева направо.')+'</p>'+
+    '<div class="kb" id="kb"></div><div class="fing" id="fing">'+T('Finger','Палец')+': 1 – 2 – 3 – 4 – 5</div>'+
+    '<div class="row"><button class="btn ghost" id="demo-play">▶ '+T('Vorspielen','Показать')+'</button></div>'},
+  {win:4, name:()=>T('Preis & Vertrag','Цена и договор'), html:()=>
+    '<div class="eyebrow">'+T('Anmeldung','Запись')+'</div><h2>'+T('Preis und Vertrag','Цена и договор')+'</h2>'+
+    '<ul class="list"><li><i>€</i><span>'+PH('Preis pro Monat – festlegen','цена за месяц – решить')+'</span></li>'+
+    '<li><i>✎</i><span>'+T('Einfacher Vertrag, monatlich kündbar','Простой договор, отказ с любого месяца')+' '+PH('Entwurf folgt','черновик будет')+'</span></li>'+
+    '<li><i>↻</i><span>'+T('Zahlung per Überweisung oder PayPal','Оплата переводом или PayPal')+'</span></li></ul>'+
+    '<div class="row"><a class="btn" href="#" id="ask">'+T('Probestunde anfragen','Записаться на пробный урок')+'</a></div>'},
+  {win:6, name:()=>T('Kabinett','Кабинет'), html:()=>
+    '<div class="eyebrow">'+T('Nur für Schüler','Только для учеников')+'</div><h2>'+T('Dein Kabinett','Твой кабинет')+'</h2>'+
+    '<div class="lock"><span>🔑</span><div><b>'+T('Jeder Schüler hat seinen eigenen Link.','У каждого ученика своя ссылка.')+'</b><div class="soft">'+T('Dort: deine Aufgaben, Videos, Noten, Termine.','Там: твои задания, видео, ноты, расписание.')+'</div></div></div>'+
+    '<div class="row"><a class="btn" href="#k=demo">'+T('Demo-Kabinett ansehen →','Посмотреть демо-кабинет →')+'</a></div>'}
+];
+
+/* ---------- Kabinett: personal page via #k=<code> ---------- */
+const STUDENTS = { demo: {name:'Anna', next:()=>T('Dienstag, 17:00','вторник, 17:00')} };
+function kabinett(s){
+  const days = +(store.get('schule-days') || 0);
+  const today = store.get('schule-today') === new Date().toDateString();
+  return [
+   {win:6, name:()=>T('Kabinett','Кабинет'), html:()=>
+    '<div class="eyebrow">'+T('Dein Kabinett','Твой кабинет')+'</div><h2>'+T('Hallo, ','Привет, ')+s.name+'!</h2>'+
+    '<p>'+T('Nächste Stunde:','Следующий урок:')+' <b>'+s.next()+'</b></p>'+
+    '<div class="pgarden" id="pg"></div><p class="soft">'+T('Dein Übegarten: ','Твой сад занятий: ')+'<b>'+days+'</b> '+T('Übetage','дней занятий')+'</p>'},
+   {win:3, name:()=>T('Hausaufgabe','Домашка'), html:()=>
+    '<div class="eyebrow">'+T('Diese Woche','На этой неделе')+'</div><h2>'+T('C-Dur, fünf Finger','До мажор, пять пальцев')+'</h2>'+
+    '<div class="video"><b>'+T('Video-Aufgabe von Konstantin','Видео-задание от Константина')+'<br><small style="font:600 12px var(--f-b)">'+PH('Video folgt','видео будет')+'</small></b><div class="play">▶</div></div>'+
+    '<div class="steps">'+[T('Langsam, Hand locker – 3×','Медленно, рука свободна – 3 раза'),T('Mit geschlossenen Augen – 2×','С закрытыми глазами – 2 раза'),T('Leise und laut – je 1×','Тихо и громко – по разу')].map((x,i)=>'<label><input type="checkbox" data-step="'+i+'"> '+x+'</label>').join('')+'</div>'+
+    '<div class="row"><button class="btn" id="done"'+(today?' disabled style="opacity:.5"':'')+'>'+(today?T('Heute geübt ✓','Сегодня занимался ✓'):T('Heute geübt – Blume pflanzen','Сегодня занимался – посадить цветок'))+'</button></div>'},
+   {win:5, name:()=>T('Noten & Aufnahmen','Ноты и записи'), html:()=>
+    '<div class="eyebrow">'+T('Material','Материалы')+'</div><h2>'+T('Noten & Aufnahmen','Ноты и записи')+'</h2>'+
+    '<ul class="list"><li><i>♪</i><span>'+T('Fünf-Finger-Übung (PDF)','Упражнение пять пальцев (PDF)')+' '+PH('Platzhalter','заглушка')+'</span></li>'+
+    '<li><i>●</i><span>'+T('Deine Aufnahme hochladen','Загрузить свою запись')+' '+PH('kommt später','позже')+'</span></li>'+
+    '<li><i>✉</i><span>'+T('Frage an Konstantin','Вопрос Константину')+' '+PH('per WhatsApp / Mail','через WhatsApp / почту')+'</span></li></ul>'+
+    '<div class="row"><a class="btn ghost" href="#">'+T('← Zum Empfang','← В приёмную')+'</a></div>'}
+  ];
+}
+
+let stops = ROOMS, idx = 0, student = null;
+function route(){
+  const m = location.hash.match(/k=([\w-]+)/);
+  student = m && STUDENTS[m[1]] ? STUDENTS[m[1]] : null;
+  stops = student ? kabinett(student) : ROOMS; idx = 0; render();
+}
+function render(){
+  const st = stops[idx];
+  $('#card').innerHTML = st.html(); $('#card').scrollTop = 0;
+  $('#dots').innerHTML = '<span>' + stops.map((_,i)=>'<b class="'+(i===idx?'on':'')+'"></b>').join('') + '</span><em>' + st.name() + '</em>';
+  $('#prev').disabled = idx === 0; $('#next').disabled = idx === stops.length - 1;
+  $('#brand').firstChild.textContent = student ? T('Kabinett · ','Кабинет · ') + student.name : T('Klavierschule im Garten','Школа фортепиано в саду');
+  $('#lang').textContent = lang === 'de' ? 'RU' : 'DE';
+  document.querySelectorAll('.win').forEach(w => { const on = +w.dataset.s === st.win; w.querySelector('rect').setAttribute('fill', on ? '#ffd86b' : '#9cc0e8'); w.querySelector('rect').setAttribute('stroke','#1e2740'); w.querySelector('rect').setAttribute('stroke-width','2'); });
+  const w = document.querySelector('.win[data-s="'+st.win+'"] rect'); if (w){ const x=+w.getAttribute('x')+ +w.getAttribute('width')/2, y=+w.getAttribute('y')+ +w.getAttribute('height')/2; $('#halo').setAttribute('cx',x); $('#halo').setAttribute('cy',y); }
+  drawFlowers(); bind();
+}
+function go(d){ idx = Math.max(0, Math.min(stops.length-1, idx + d)); render(); }
+$('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(1); });
+document.querySelectorAll('.win').forEach(w => w.addEventListener('click', () => { const i = stops.findIndex(s => s.win === +w.dataset.s); if (i >= 0){ idx = i; render(); } }));
+$('#lang').onclick = () => { lang = lang === 'de' ? 'ru' : 'de'; store.set('schule-lang', lang); document.documentElement.lang = lang; if (student) stops = kabinett(student); render(); };
+window.addEventListener('hashchange', route);
+let tx = null; $('.sheet').addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+$('.sheet').addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); tx = null; });
+
+/* ---------- sound ---------- */
+let ac = null;
+function tone(f, t0=0, dur=.6){ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; } } const t=ac.currentTime+t0, o=ac.createOscillator(), o2=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g); o2.connect(g); g.connect(ac.destination); o.start(t); o2.start(t); o.stop(t+dur); o2.stop(t+dur); }
+const bgm = new Audio('banshu-ori-2.mp3'); bgm.loop = true; bgm.volume = .35;
+$('#music').onclick = () => { if (bgm.paused){ bgm.play().catch(()=>{}); } else bgm.pause(); };
+bgm.addEventListener('play', () => $('#music').classList.add('on')); bgm.addEventListener('pause', () => $('#music').classList.remove('on'));
+
+/* ---------- interactive bits ---------- */
+const NOTES = [['C',261.63],['D',293.66],['E',329.63],['F',349.23],['G',392],['A',440],['H',493.88],['C',523.25]];
+function bind(){
+  const kb = $('#kb');
+  if (kb){
+    let want = 0;
+    kb.innerHTML = NOTES.map((n,i)=>'<div class="w'+(i<5?' hint':'')+'" data-i="'+i+'">'+n[0]+'</div>').join('') + [0,1,3,4,5].map(i=>'<div class="k" style="left:calc('+(i+1)*12.5+'% - 4.5%)"></div>').join('');
+    kb.querySelectorAll('.w').forEach(k => k.onclick = () => { const i=+k.dataset.i; tone(NOTES[i][1]); k.classList.add('hit'); setTimeout(()=>k.classList.remove('hit'),220);
+      if (i === want){ want++; if (want === 5){ toast(T('Bravo! Genau so geht die Aufgabe.','Браво! Так и делается задание.')); want = 0; } } else if (i < 5) want = i === 0 ? 1 : 0; });
+    $('#demo-play').onclick = () => [0,1,2,3,4,3,2,1,0].forEach((i,j)=>{ tone(NOTES[i][1], j*.38, .5); setTimeout(()=>{ const k=kb.querySelector('[data-i="'+i+'"]'); k.classList.add('hit'); setTimeout(()=>k.classList.remove('hit'),300); }, j*380); });
+  }
+  const done = $('#done');
+  if (done) done.onclick = () => { if (!document.querySelectorAll('.steps input:checked').length){ toast(T('Hake zuerst einen Schritt ab.','Сначала отметь хотя бы один шаг.')); return; }
+    store.set('schule-days', +(store.get('schule-days')||0) + 1); store.set('schule-today', new Date().toDateString());
+    [523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.12,.8)); toast(T('Eine neue Blume im Garten 🌷','Новый цветок в саду 🌷')); stops = kabinett(student); render(); };
+  const ask = $('#ask'); if (ask) ask.onclick = e => { e.preventDefault(); toast(T('Im Prototyp noch ohne Funktion – hier kommt WhatsApp oder E-Mail hin.','В прототипе не работает – сюда встанет WhatsApp или почта.')); };
+}
+function drawFlowers(){
+  const n = student ? +(store.get('schule-days')||0) : 0;
+  const pg = $('#pg'); if (pg) pg.innerHTML = Array.from({length:7},(_,i)=> i < n ? '<span>'+['🌷','🌼','🌸','🌻','🌺','🌹','💐'][i%7]+'</span>' : '<div class="empty"></div>').join('');
+  const g = $('#flowers'); let s = '';
+  for (let i = 0; i < Math.min(n, 14); i++){ const x = 70 + (i%7)*40 + (i>6?20:0), y = 250 + (i>6?22:0), c = ['#e85d75','#f2c230','#b05cd6','#ff8a3d','#e85d75','#5aa0e8','#f2c230'][i%7];
+    s += '<g><line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y+14)+'" stroke="#3f7d2c" stroke-width="2"/>' + [0,72,144,216,288].map(a=>'<circle cx="'+(x+5*Math.cos(a*Math.PI/180))+'" cy="'+(y+5*Math.sin(a*Math.PI/180))+'" r="4" fill="'+c+'"/>').join('') + '<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="#fff3b0"/></g>'; }
+  g.innerHTML = s;
+}
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2600); }
+document.documentElement.lang = lang;
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141c36">
+<meta name="description" content="ターリストリオ日本ツアー2026で出会った人たちが一輪ずつ花を植える庭。Garden of Encounters by pianist Konstantin Lukinov.">
+<meta property="og:title" content="出会いの庭 · Garden of Encounters">
+<meta property="og:description" content="コンスタンティン・ルキノフと出会った人たちの庭">
+<title>出会いの庭</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style id="st">
+/* Layout: a garden panorama fills the screen; one paper stand at a time sits below it; swipe or tap arrows to walk the path */
+:root{
+  --paper:#EEF1EC; --paper-2:#E1E7DF; --ink:#1E2740; --ink-soft:#505a74;
+  --ai:#2B4A8B; --saffron:#D99A1E; --moss:#5C7D3A; --plum:#953B60;
+  --line:rgba(30,39,64,.16); --stitch:rgba(43,74,139,.32); --night:#141c36;
+  --f-display:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:#6dbb4f;color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent;margin:0}
+#app{position:fixed;inset:0;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 16px;gap:12px;color:#fff;pointer-events:none;text-shadow:0 1px 3px rgba(20,40,80,.55),0 0 14px rgba(20,60,120,.35)}
+.brand{font-family:var(--f-display);font-size:21px;font-weight:700;letter-spacing:.1em;line-height:1.2}
+.brand small{display:block;font-family:var(--f-body);font-size:10px;letter-spacing:.24em;font-weight:500;opacity:.85;text-transform:uppercase;margin-top:2px}
+.top-r{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.top-r b{font-family:var(--f-display);font-size:16px}
+#music[aria-pressed="false"]{opacity:.5;text-decoration:line-through}
+#music.wait{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.gear{pointer-events:auto;border:0;background:rgba(30,39,64,.32);color:#fff;width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer}
+.stand{position:absolute;left:0;right:0;margin:0 auto;width:calc(100% - 24px);max-width:540px;box-sizing:border-box;bottom:calc(62px + env(safe-area-inset-bottom,0px));max-height:min(46%,540px);overflow-y:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 14px 36px rgba(8,12,30,.38);padding:22px 20px 20px;transition:max-height .35s ease}
+.stand::before{content:"";position:absolute;inset:7px;border:1.5px dashed var(--stitch);border-radius:3px;pointer-events:none}
+.stand.min{max-height:50px;overflow:hidden;padding-top:14px}
+.stand.min > *:not(.fold):not(.eyebrow){visibility:hidden}
+.fold{position:absolute;top:10px;right:12px;border:0;background:transparent;color:var(--ai);font-size:13px;font-weight:700;padding:6px 8px;cursor:pointer;font-family:inherit;z-index:1}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--ai);font-weight:700;text-transform:uppercase;padding-right:64px}
+.stand h2{font-family:var(--f-display);font-size:clamp(22px,6.2vw,28px);line-height:1.35;margin:6px 0 10px;text-wrap:balance;font-weight:700}
+.stand p{font-size:15px;line-height:1.85;margin:0 0 10px}
+.stand .en{font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+.stand .ru{font-size:13px;line-height:1.6;color:var(--plum);font-weight:500}
+.stat{font-size:14px;margin:4px 0 0;color:var(--ink-soft)}
+.stat b{font-family:var(--f-display);font-size:22px;color:var(--ink);margin:0 2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{appearance:none;border:0;background:var(--ai);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border-radius:6px;cursor:pointer;min-height:46px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:transparent;color:var(--ai);box-shadow:inset 0 0 0 1.5px var(--ai)}
+.btn.warm{background:var(--plum)}
+.btn:disabled{opacity:.38;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.photo{width:100%;max-width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;display:block;margin:4px 0 12px}
+.keys{display:flex;height:54px;margin:2px 0 12px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.keys i{flex:1;background:#fff;border-right:1px solid var(--line);position:relative}
+.keys i.b::after{content:"";position:absolute;right:-30%;top:0;width:60%;height:60%;background:var(--ink);z-index:1;border-radius:0 0 2px 2px}
+.map{width:100%;height:100px;display:block;margin:6px 0 2px;cursor:pointer}
+.loom{width:100%;height:220px;display:block;touch-action:none;border-radius:4px;margin:6px 0 6px;cursor:pointer}
+.concerts{list-style:none;margin:6px 0 0;padding:0;display:grid}
+.concerts li{display:grid;grid-template-columns:7.2em 1fr;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.concerts li.past{opacity:.55}
+.c-date{font-family:var(--f-display);font-weight:700;font-size:16px;line-height:1.4}
+.c-time{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.c-body{min-width:0;font-size:14px;line-height:1.55}
+.c-body b{font-family:var(--f-display);font-size:17px}
+.c-body a{color:var(--ai);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chips span{font-size:12px;padding:4px 9px;border-radius:3px;background:var(--paper-2);color:var(--ink-soft)}
+.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+.season{background:var(--paper-2);border:2px solid transparent;border-radius:6px;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.season[aria-pressed="true"]{border-color:var(--ai);background:#fff}
+.season canvas{width:52px;height:58px;display:block}
+.season b{font-family:var(--f-display);font-size:18px;line-height:1.2}
+.season span{font-size:11px;color:var(--ink-soft)}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+.field input,.field select{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.where{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
+.mine{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+.mine canvas{width:64px;height:72px;flex:none;background:var(--paper-2);border-radius:6px}
+.mine div{min-width:0;font-size:14px;line-height:1.6}
+.mine b{font-family:var(--f-display);font-size:18px;overflow-wrap:anywhere}
+.qr-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 6px}
+.qr-wrap p{flex:1 1 160px;min-width:0;margin:0}
+#qr{background:var(--paper);padding:8px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);line-height:0}
+#qr img,#qr canvas{display:block;width:150px!important;height:150px!important}
+.links{display:grid;gap:8px;margin-top:12px}
+.links a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--paper-2);border-radius:6px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.links a small{display:block;font-weight:400;color:var(--ink-soft);font-size:12px}
+.links a span:last-child{color:var(--ai)}
+.nav{position:absolute;left:0;right:0;bottom:0;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(30,39,64,.38);color:#fff;font-size:24px;line-height:1;cursor:pointer;flex:none}
+.nav button:disabled{opacity:.25}
+.navmid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.dots{display:flex;gap:8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:transform .25s,background .25s}
+.dots i.on{background:#fff;transform:scale(1.35)}
+.navlabel{font-family:var(--f-display);font-size:13px;letter-spacing:.16em;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.pop{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(330px,calc(100% - 32px));box-sizing:border-box;background:var(--paper);border-radius:6px;padding:16px 18px;box-shadow:0 14px 36px rgba(8,12,30,.4);z-index:6}
+.pop h3{font-family:var(--f-display);font-size:20px;margin:0 0 4px;overflow-wrap:anywhere}
+.pop p{margin:0 0 6px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.pop .x{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;color:var(--ink-soft);cursor:pointer;width:36px;height:36px}
+.pop .row{margin-top:8px}
+.talk{position:absolute;inset:0;background:var(--paper);display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);z-index:10}
+.half{display:flex;flex-direction:column;min-height:0;padding:12px 14px;gap:8px;box-sizing:border-box}
+.half.guest{transform:rotate(180deg);background:#E3E9F3}
+.half h4{margin:0;font-family:var(--f-display);font-size:15px;color:var(--ai)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+.msg{max-width:90%;padding:9px 12px;border-radius:8px;background:#fff;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.msg.big{font-size:20px;font-family:var(--f-display);font-weight:700;line-height:1.45}
+.msg.own{align-self:flex-end;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-soft);font-size:13px}
+.msg small{display:block;color:var(--ink-soft);font-size:12px;margin-top:4px;font-family:var(--f-body);font-weight:400}
+.msg .say{border:0;background:var(--paper-2);border-radius:4px;font-size:12px;padding:3px 8px;margin-top:6px;cursor:pointer;color:var(--ai);font-family:var(--f-body);font-weight:700}
+.msg.wait{opacity:.6}
+.hint{font-size:13px;color:var(--ink-soft);line-height:1.5}
+.talk form{display:flex;gap:8px}
+.talk input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.talk form .btn{padding:10px 14px}
+.mid{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;background:var(--ink);color:#fff}
+.mid button{border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:8px 6px;cursor:pointer}
+.phrases{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:none}
+.phrases button{flex:none;border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:540px;max-height:80%;overflow-y:auto;background:var(--paper);border-radius:10px 10px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(8,12,30,.35);z-index:12;box-sizing:border-box}
+.sheet h3{font-family:var(--f-display);margin:0 0 12px;font-size:20px}
+.sheet ul{padding-left:18px;margin:10px 0;font-size:14px;line-height:1.6}
+.sheet li{margin-bottom:6px}
+.toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center}
+.toast.on{opacity:1}
+.intro{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:linear-gradient(180deg,rgba(44,127,212,.15),rgba(255,255,255,.35));backdrop-filter:blur(2px)}
+.intro-card{position:relative;width:100%;max-width:420px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:var(--paper);border-radius:10px;padding:24px 22px 20px;box-shadow:0 18px 44px rgba(20,40,80,.3)}
+.intro-card::before{content:"";position:absolute;inset:7px;border:1.5px dashed var(--stitch);border-radius:6px;pointer-events:none}
+.intro-card h2{font-family:var(--f-display);font-size:clamp(22px,6.4vw,28px);line-height:1.4;margin:6px 0 10px;text-wrap:balance}
+.intro-card p{font-size:15px;line-height:1.8;margin:0 0 12px}
+.intro-card .en{font-size:12.5px;color:var(--ink-soft);margin:12px 0 0}
+.btn.big{width:100%;justify-content:center;font-size:17px;min-height:52px;background:var(--plum);margin-top:10px}
+.intro-card h2.hello{font-size:clamp(30px,9vw,38px);margin:0 0 8px;line-height:1.2}
+.hello small{display:block;font-family:var(--f-body);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ai);font-weight:700;margin-top:6px}
+.intro-card p.lead{font-size:15px;line-height:1.8;margin:0 0 10px}
+.intro-card p.ask{font-family:var(--f-display);font-weight:700;font-size:18px;margin:4px 0 8px;color:var(--ai)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);margin-bottom:10px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ai);color:#fff;font-family:var(--f-display);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center}
+.opt-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt-body b{font-family:var(--f-display);font-size:18px;line-height:1.4}
+.opt-body span{font-size:13.5px;line-height:1.65;color:var(--ink-soft)}
+.intro-qr{display:flex;gap:12px;align-items:center;margin-top:8px}
+#intro-qr{flex:none;background:#fff;padding:5px;border-radius:6px;line-height:0;box-shadow:inset 0 0 0 1px var(--line)}
+#intro-qr img,#intro-qr canvas{width:124px!important;height:124px!important}
+.stand.notebook{background-color:#fffdf6;background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(90,140,200,.22) 27px 28px);background-attachment:local;padding:38px 20px 20px 40px}
+.stand.notebook::before{inset:0 auto 0 28px;width:0;border:0;border-left:2px solid rgba(214,90,90,.42);border-radius:0}
+.stand.notebook::after{content:"";position:absolute;top:10px;left:40px;right:20px;height:14px;background:radial-gradient(circle at 7px 7px,#8a93a6 0 3.5px,transparent 4px) 0 0/24px 14px repeat-x;pointer-events:none}
+.stand.notebook h2{font-size:clamp(24px,6.8vw,30px)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<template id="tpl"><div id="app">
+<canvas id="sky" aria-label="庭"></canvas>
+<header class="top"><div class="brand">出会いの庭<small>Garden of Encounters</small></div><div class="top-r"><span id="count"></span><button class="gear" id="music" type="button" aria-label="音楽 Banshu-Ori 2" aria-pressed="false">♪</button><button class="gear" id="gear" type="button" aria-label="Настройки" hidden>⚙</button></div></header>
+<main class="stand" id="stand" aria-live="polite"></main>
+<nav class="nav"><button id="prev" type="button" aria-label="前へ">‹</button><div class="navmid"><div class="dots" id="dots"></div><div class="navlabel" id="navlabel"></div></div><button id="next" type="button" aria-label="次へ">›</button></nav>
+<div class="pop" id="pop" hidden></div>
+<div class="talk" id="talk" hidden>
+<section class="half guest" lang="ja"><h4>日本語でどうぞ</h4><div class="msgs" id="g-msgs"></div><form id="g-form"><input id="g-in" autocomplete="off" placeholder="ここに日本語で書いてください" maxlength="300"><button class="btn" type="submit">送る</button></form></section>
+<div class="mid"><button type="button" id="talk-close">✕ Закрыть</button><span class="hint" style="color:#cfd6e6">Верх — для собеседника</span><button type="button" id="talk-clear">Очистить</button></div>
+<section class="half host" lang="ru"><div class="msgs" id="h-msgs"></div><div class="phrases" id="phrases"></div><form id="h-form"><input id="h-in" autocomplete="off" placeholder="Пиши по-русски или по-немецки" maxlength="300"><button class="btn" type="submit">→</button></form></section>
+</div>
+<div class="intro" id="intro"><div class="intro-card">
+<h2 class="hello">はじめまして！<small>Hello · Nice to meet you</small></h2>
+<p class="lead">ドイツから来たピアニスト、<b>コンスタンティン・ルキノフ</b>です。日本ツアーで出会った人たちと、小さな「出会いの庭」をつくっています。あなたも一輪、花を植えてくれませんか？</p>
+<p class="ask">どちらにしますか？</p>
+<div class="opt"><div class="num">1</div><div class="opt-body"><b>ここで、いっしょに</b><span>わたしのスマホで、いっしょに5分ほど庭を歩きます。</span><button class="btn big" id="intro-go" type="button">いっしょに歩く →</button></div></div>
+<div class="opt"><div class="num">2</div><div class="opt-body"><b>自分のスマホで</b><div class="intro-qr"><div id="intro-qr"></div><span>お急ぎなら、このQRコードを撮ってください。あとで、おうちでゆっくり歩けます。</span></div></div></div>
+<p class="en">I’m Konstantin, a pianist from Germany. ① Walk this little garden with me on my phone (5 min), or ② scan the code and continue on your own phone later.</p>
+</div></div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+</div></template>
+<script src="qrcode.min.js"></script>
+<script id="main">
+const __garden = () => {
+'use strict';
+/* ---------- constants ---------- */
+const PAGE_URL = 'https://niwa.konstantinlukinov.com/';
+const LINKS = [
+  {ja:'ウェブサイト', en:'konstantinlukinov.com', url:'https://konstantinlukinov.com'},
+  {ja:'音楽「Sieben Tische」', en:'Spotify · Apple Music など', url:'https://distrokid.com/hyperfollow/konstantinlukinov/sieben-tische'},
+  {ja:'音楽「Crimson」', en:'Spotify · Apple Music など', url:'https://distrokid.com/hyperfollow/konstantinlukinov/crimson-2'}
+];
+const CONCERTS = [
+  {d:'2026-10-24', date:'10月24日（土）', time:'14:00 開演', city:'堺市', ro:'Sakai, Osaka', hall:'フェニーチェ堺 小ホール', url:'https://www.fenice-sacay.jp/event/34571/'},
+  {d:'2026-11-01', date:'11月1日（日）', time:'', city:'西脇市', ro:'Nishiwaki, Hyōgo', hall:'詳細は近日', url:''},
+  {d:'2026-11-03', date:'11月3日（火・祝）', time:'14:00 開演', city:'幸田町', ro:'Kōta, Aichi', hall:'幸田町民会館 つばきホール', url:'https://www.happiness.kota.aichi.jp/hall/event/entry-1432.html'}
+];
+const SEASONS = {
+  spring:{ja:'春', fl:'さくら', ru:'весна'},
+  summer:{ja:'夏', fl:'あさがお', ru:'лето'},
+  autumn:{ja:'秋', fl:'きく', ru:'осень'},
+  winter:{ja:'冬', fl:'つばき', ru:'зима'}
+};
+const CITIES = [['堺','Sakai'],['尼崎','Amagasaki'],['藤井寺','Fujiidera'],['松山','Matsuyama'],['西脇','Nishiwaki'],['幸田','Kōta'],['大阪','Osaka'],['アウクスブルク','Augsburg']];
+const PHRASES = [
+  ['はじめまして。コンスタンティンです。','Здравствуйте, я Константин'],
+  ['ドイツから来たピアニストです。','Я пианист из Германии'],
+  ['トリオで日本をツアーしています。','Мы с трио на гастролях'],
+  ['よかったら、コンサートに来てください。','Приходите на концерт'],
+  ['私の庭に花を一輪植えてくれませんか？','Посадите цветок в моём саду?'],
+  ['これは私の音楽です。','Это моя музыка'],
+  ['一緒に写真を撮ってもいいですか？','Можно фото вместе?'],
+  ['日本語は少ししか話せません。ごめんなさい。','Я почти не говорю по-японски'],
+  ['ありがとうございます！会えてうれしいです。','Спасибо! Рад знакомству'],
+  ['お元気で！またいつか。','Всего доброго! До встречи']
+];
+const STATIONS = [
+  {id:'welcome', ja:'入口'}, {id:'me', ja:'わたし'}, {id:'loom', ja:'播州織'},
+  {id:'tour', ja:'ツアー'},
+  {id:'plant', ja:'花を植える'}, {id:'memory', ja:'思い出'}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+function hash(s){ s = String(s); let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  sget(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  sset(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} },
+  sdel(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+function jst(ms){ const d = new Date((ms ?? Date.now()) + 9*3600e3); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1, d:d.getUTCDate(), h:d.getUTCHours()+d.getUTCMinutes()/60, iso:d.toISOString().slice(0,10)}; }
+function clean(f){ return {n:f.n, s:f.s, name:f.name, word:f.word||'', city:f.city||'', cityRo:f.cityRo||'', d:f.d||'', t:f.t||0}; }
+function cleanText(s, max){ return String(s||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0, max); }
+
+/* ---------- state ---------- */
+const tpl = document.getElementById('tpl');
+let state = {flowers:[]};
+const validFlowers = list => (Array.isArray(list) ? list : []).filter(f => f && Number.isFinite(f.n) && SEASONS[f.s] && typeof f.name === 'string').map(clean);
+document.body.appendChild(tpl.content.cloneNode(true));
+
+// owner key: opened once as niwa.konstantinlukinov.com/#k<key>, then remembered on this phone
+const hashKey = location.hash.match(/^#k([A-Za-z0-9]+)$/);
+if (hashKey){ store.set('garden-key', hashKey[1]); history.replaceState(null, '', location.pathname); }
+const ownerKey = store.get('garden-key') || '';
+let isOwner = false;
+let stations = STATIONS.filter(s => !s.owner);
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Object.assign({key: ownerKey}, body))} : {cache:'no-store'});
+  if (!r.ok) throw {code: r.status === 429 ? 'rate_limited' : r.status === 403 ? 'not_granted' : 'upstream_error'};
+  return r.json();
+}
+let cur = 0, focus = null, picked = null, cleanup = null, busy = false;
+
+/* ---------- tour city ---------- */
+function tourCity(){
+  const o = store.get('garden-city'); if (o){ const c = CITIES.find(c => c[1] === o); if (c) return c; }
+  const {m, d} = jst(), k = m + '-' + d;
+  const map = {'10-20':CITIES[1], '10-21':CITIES[2], '10-26':CITIES[3], '10-27':CITIES[3], '10-31':CITIES[4], '11-1':CITIES[4], '11-2':CITIES[5], '11-3':CITIES[5]};
+  if (map[k]) return map[k];
+  if ((m === 10 && d >= 18) || (m === 11 && d <= 6)) return CITIES[0];
+  return isOwner ? CITIES[7] : ['遠くから','from afar'];
+}
+
+/* ---------- audio ---------- */
+let ac = null, master = null;
+function audio(){
+  if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination); } catch(e){ return null; } }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+const SCALE = [0,1,5,7,8]; // 都節音階 (miyako-bushi) on D
+function noteFreq(i){ const oct = Math.floor(i/5), deg = ((i%5)+5)%5; return 293.66 * Math.pow(2, (SCALE[deg] + 12*oct)/12); }
+function pluck(freq, o = {}){
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, dur = o.dur || 1.6;
+  const osc = a.createOscillator(), osc2 = a.createOscillator(), g = a.createGain(), g2 = a.createGain(), f = a.createBiquadFilter();
+  osc.type = o.type || 'triangle'; osc.frequency.value = freq;
+  osc2.type = 'sine'; osc2.frequency.value = freq * (o.ratio || 2); g2.gain.value = o.over ?? .22;
+  f.type = 'lowpass'; f.frequency.setValueAtTime(o.bright || 3200, t); f.frequency.exponentialRampToValueAtTime(500, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .26, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  osc.connect(f); osc2.connect(g2); g2.connect(f); f.connect(g); g.connect(master);
+  osc.start(t); osc2.start(t); osc.stop(t + dur + .05); osc2.stop(t + dur + .05);
+}
+const TIMBRE = {
+  spring:{type:'triangle', dur:1.9, bright:3800},
+  summer:{type:'sine', dur:2.3, over:.3},
+  autumn:{type:'triangle', dur:1.2, bright:2300},
+  winter:{type:'sine', dur:2.8, ratio:2.76, over:.18, vol:.22}
+};
+/* ---------- background music: Banshu-Ori 2, starts on the first touch, loops ---------- */
+const bgm = new Audio('banshu-ori-2.mp3');
+bgm.loop = true; bgm.preload = 'none';
+let musicOn = store.get('garden-music') !== 'off', bgmGain = null, musicLevel = .5;
+function setMusicLevel(v){ musicLevel = v; if (bgmGain && ac) bgmGain.gain.setTargetAtTime(v, ac.currentTime, .4); else bgm.volume = v; }
+function wireMusic(){
+  if (bgmGain || !audio()) return;
+  try { const src = ac.createMediaElementSource(bgm); bgmGain = ac.createGain(); bgmGain.gain.value = musicLevel; src.connect(bgmGain); bgmGain.connect(ac.destination); } catch(e){ bgmGain = null; }
+}
+function musicUI(){ const b = $('#music'); if (!b) return; b.setAttribute('aria-pressed', String(musicOn && !bgm.paused)); b.classList.toggle('wait', musicOn && bgm.paused); }
+function startMusic(){ if (!musicOn) return; wireMusic(); bgm.play().then(musicUI).catch(musicUI); musicUI(); }
+bgm.addEventListener('playing', musicUI); bgm.addEventListener('pause', musicUI);
+document.addEventListener('pointerdown', function first(e){ if (e.target.closest && e.target.closest('#music')) return; document.removeEventListener('pointerdown', first, true); startMusic(); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.pause(); else if (musicOn && bgmGain) bgm.play().catch(() => {}); });
+function toggleMusic(e){ e.stopPropagation(); musicOn = !(musicOn && !bgm.paused); store.set('garden-music', musicOn ? 'on' : 'off'); if (musicOn) startMusic(); else bgm.pause(); musicUI(); }
+function flowerNote(f){ return noteFreq(hash(f.name + '#' + f.n) % 9 + 1); }
+function playFlower(f){ pluck(flowerNote(f), TIMBRE[f.s]); }
+
+/* ---------- scene ---------- */
+const cv = $('#sky'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, camX = 0, camT = 0, drag = null, songIdx = -1, songTimer = null;
+const born = new Map();
+function worldW(){ return stations.length * W; }
+function stationX(i){ return i * W; }
+function flowerPos(f){
+  const fr = ((f.n * 0.6180339887 + 0.137) % 1);
+  const row = hash('r' + f.n) % 4;
+  const rows = [0.315, 0.355, 0.40, 0.445];
+  const sc = [0.72, 0.86, 1.0, 1.14][row];
+  return {x: 40 + fr * (worldW() - 80), y: H * rows[row], s: sc * clamp(W/420, .85, 1.25), row};
+}
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  camT = focusX(); camX = camT;
+}
+const SKY = [
+  [0,  '#0b1430','#1f2b52',1], [5,  '#1b2450','#5f557c',.8], [6.5,'#6f8fc0','#f0b98c',.1],
+  [9,  '#7fb3e0','#d8e8ee',0], [15, '#78a9d6','#e4ede6',0], [17.3,'#41609c','#f0a06a',.2],
+  [18.8,'#1e2a5a','#7a5c80',.6],[20.3,'#0e1838','#27335c',1], [24, '#0b1430','#1f2b52',1]
+];
+function hex2rgb(h){ const n = parseInt(h.slice(1), 16); return [n>>16 & 255, n>>8 & 255, n & 255]; }
+function mix(a, b, t){ const A = hex2rgb(a), B = hex2rgb(b); return 'rgb(' + A.map((v,i) => Math.round(lerp(v, B[i], t))).join(',') + ')'; }
+function mixRGB(a, b, t){ return a.map((v,i) => Math.round(lerp(v, b[i], t))); }
+function skyNow(){
+  const h = jst().h;
+  for (let i = 0; i < SKY.length - 1; i++){
+    const A = SKY[i], B = SKY[i+1];
+    if (h >= A[0] && h < B[0]){ const t = (h - A[0]) / (B[0] - A[0]); return {top: mixRGB(hex2rgb(A[1]), hex2rgb(B[1]), t), bot: mixRGB(hex2rgb(A[2]), hex2rgb(B[2]), t), night: lerp(A[3], B[3], t)}; }
+  }
+  return {top: hex2rgb('#0b1430'), bot: hex2rgb('#1f2b52'), night: 1};
+}
+const rgb = a => 'rgb(' + a.join(',') + ')';
+const rgba = (a, al) => 'rgba(' + a.join(',') + ',' + al + ')';
+const stars = Array.from({length: 70}, (_, i) => ({x: (hash('sx'+i) % 1000)/1000, y: (hash('sy'+i) % 1000)/1000 * .26, r: .5 + (hash('sr'+i) % 10)/10, p: (hash('sp'+i) % 628)/100}));
+const PARTICLE_KIND = (() => { const m = jst().m; return m >= 3 && m <= 5 ? 'petal' : m >= 6 && m <= 8 ? 'firefly' : m >= 9 && m <= 11 ? 'leaf' : 'snow'; })();
+const parts = Array.from({length: 18}, (_, i) => ({x: Math.random(), y: Math.random(), v: .3 + Math.random()*.5, a: Math.random()*6.28, s: .7 + Math.random()*.6, hue: hash('ph'+i) % 3}));
+
+function ridge(x, layer){
+  const p = [ [0.0021, 0.0057, 0.013], [0.0031, 0.0081, 0.019], [0.0042, 0.011, 0.027] ][layer];
+  const a = [ [26, 12, 5], [20, 9, 4], [14, 6, 3] ][layer];
+  return a[0]*Math.sin(x*p[0] + layer*1.7) + a[1]*Math.sin(x*p[1] + 2.1 + layer) + a[2]*Math.sin(x*p[2] + .4*layer);
+}
+function drawLantern(x, y, night, s){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const stone = rgb(mixRGB([150,150,140], [40,46,70], night*.8));
+  ctx.fillStyle = stone;
+  ctx.fillRect(-9, -6, 18, 6);   // base
+  ctx.fillRect(-3, -30, 6, 24);  // pillar
+  ctx.fillRect(-8, -34, 16, 4);  // platform
+  ctx.fillRect(-7, -48, 14, 14); // firebox frame
+  const glow = .25 + night*.75;
+  ctx.fillStyle = 'rgba(255,196,110,' + glow + ')';
+  ctx.fillRect(-4, -45, 8, 8);
+  ctx.fillStyle = stone;
+  ctx.beginPath(); ctx.moveTo(-14, -48); ctx.lineTo(14, -48); ctx.lineTo(6, -56); ctx.lineTo(-6, -56); ctx.closePath(); ctx.fill(); // roof
+  ctx.beginPath(); ctx.arc(0, -58, 2.5, 0, 7); ctx.fill();
+  if (night > .2){ const g = ctx.createRadialGradient(0, -41, 2, 0, -41, 46); g.addColorStop(0, 'rgba(255,190,100,' + (.32*night) + ')'); g.addColorStop(1, 'rgba(255,190,100,0)'); ctx.fillStyle = g; ctx.fillRect(-46, -87, 92, 92); }
+  ctx.restore();
+}
+function drawFlowerHead(c, f, x, y, sc, t){
+  const h = hash('h' + f.n + f.name);
+  c.save(); c.translate(x, y); c.scale(sc, sc);
+  if (f.s === 'spring'){
+    const col = 'hsl(' + (338 + h%14) + ',72%,' + (84 - h%6) + '%)';
+    for (let i = 0; i < 5; i++){ c.save(); c.rotate(i*1.2566 + t*.0); c.fillStyle = col; c.beginPath(); c.ellipse(0, -5.2, 3.3, 5, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(-.8,-10.2); c.lineTo(0,-8.6); c.lineTo(.8,-10.2); c.fill(); c.restore(); }
+    c.fillStyle = 'hsl(340,60%,55%)'; c.beginPath(); c.arc(0, 0, 1.8, 0, 7); c.fill();
+  } else if (f.s === 'summer'){
+    c.fillStyle = 'hsl(' + (226 + h%50) + ',62%,58%)'; c.beginPath(); c.arc(0, 0, 7.5, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1;
+    for (let i = 0; i < 5; i++){ c.beginPath(); c.moveTo(0,0); c.lineTo(Math.cos(i*1.2566)*7, Math.sin(i*1.2566)*7); c.stroke(); }
+    c.fillStyle = '#fffbe8'; c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fill();
+  } else if (f.s === 'autumn'){
+    c.fillStyle = 'hsl(' + (28 + h%22) + ',86%,' + (56 + h%8) + '%)';
+    for (let i = 0; i < 16; i++){ c.save(); c.rotate(i*.3927); c.beginPath(); c.ellipse(0, -5, 1.25, 4.6, 0, 0, 7); c.fill(); c.restore(); }
+    c.fillStyle = 'hsl(30,70%,38%)'; c.beginPath(); c.arc(0, 0, 2.4, 0, 7); c.fill();
+  } else {
+    c.fillStyle = 'hsl(' + (350 + h%8) + ',68%,' + (40 + h%8) + '%)';
+    for (let i = 0; i < 5; i++){ c.save(); c.rotate(i*1.2566); c.beginPath(); c.arc(0, -4.2, 4.4, 0, 7); c.fill(); c.restore(); }
+    c.fillStyle = '#f2c94c'; c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function drawFlower(c, f, x, y, sc, t, night, hi){
+  const sway = Math.sin(t*.0012 + f.n) * 2.2 * sc;
+  const top = y - 22*sc;
+  if (hi){ const g = c.createRadialGradient(x+sway, top, 2, x+sway, top, 30*sc); g.addColorStop(0, 'rgba(255,236,180,.85)'); g.addColorStop(1, 'rgba(255,236,180,0)'); c.fillStyle = g; c.fillRect(x+sway-30*sc, top-30*sc, 60*sc, 60*sc); }
+  c.strokeStyle = rgb(mixRGB([70,110,50], [30,50,40], night*.7)); c.lineWidth = 1.6*sc; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x, y - 12*sc, x + sway, top); c.stroke();
+  c.fillStyle = rgb(mixRGB([90,135,60], [34,58,44], night*.7));
+  c.beginPath(); c.ellipse(x + 3.5*sc, y - 8*sc, 4*sc, 1.8*sc, -.6, 0, 7); c.fill();
+  drawFlowerHead(c, f, x + sway, top, sc, t);
+}
+
+/* ---------- scenery: a bright summer-day garden, one painted backdrop per stand ---------- */
+const clouds = Array.from({length: 6}, (_, i) => ({x: i / 6 + (hash('cx' + i) % 100) / 900, y: .07 + (hash('cy' + i) % 100) / 100 * .1, s: .75 + (hash('cs' + i) % 60) / 100, seed: i}));
+const tufts = Array.from({length: 90}, (_, i) => ({x: (hash('tx' + i) % 10000) / 10000, y: .36 + (hash('ty' + i) % 1000) / 1000 * .16, c: hash('tc' + i) % 5}));
+const can = {x: -200, y: -160, tilt: 0, pourUntil: 0, drops: []};
+const P = {
+  ink: '#2c3a4f', cream: '#f3e7c9', creamS: '#dcc9a0', roof: '#b4553c', patina: '#4f9c8a', patinaS: '#3b7f70',
+  leaf1: '#2f7d3a', leaf2: '#4c9a3f', leaf3: '#7cc456', trunk: '#7a5232', trunkS: '#5c3c22',
+  water: '#58a8d8', waterS: '#3f8fc4', stone: '#a7a9a4', stoneS: '#8b8e8a', white: '#fbfbf6', slate: '#5d6d7e'
+};
+function poly(pts, fill){ ctx.fillStyle = fill; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
+function rect(x, y, w, h, fill){ ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+function circ(x, y, r, fill){ ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+function ell(x, y, rx, ry, fill){ ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); }
+function onion(x, y, w, h, fill, shade){ // green onion dome sitting on (x, y)
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x - w/2, y);
+  ctx.bezierCurveTo(x - w*.75, y - h*.45, x - w*.1, y - h*.6, x, y - h); ctx.bezierCurveTo(x + w*.1, y - h*.6, x + w*.75, y - h*.45, x + w/2, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(x + w*.05, y); ctx.bezierCurveTo(x + w*.2, y - h*.5, x + w*.08, y - h*.62, x, y - h); ctx.bezierCurveTo(x + w*.1, y - h*.6, x + w*.75, y - h*.45, x + w/2, y); ctx.closePath(); ctx.fill();
+}
+function sign(x, y, u, text){ // small wooden signpost
+  rect(x - 1.5*u, y - 22*u, 3*u, 22*u, P.trunkS);
+  rect(x - 17*u, y - 34*u, 34*u, 14*u, '#c89a63'); rect(x - 17*u, y - 22*u, 34*u, 2*u, '#a87b47');
+  ctx.fillStyle = P.ink; ctx.font = '700 ' + Math.round(9*u) + 'px "Shippori Mincho",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y - 27*u); ctx.textBaseline = 'alphabetic';
+}
+function cumulus(x, y, s, seed){
+  const n = 7, wid = 190*s, puffs = [];
+  for (let k = 0; k < n; k++){ const a = hash('p' + seed + '-' + k), f = Math.sin(Math.PI * (k + .5) / n); puffs.push({dx: (k/(n-1) - .5) * wid, r: (16 + 30*f + (a % 10)) * s}); }
+  for (let k = 1; k < n - 1; k++){ const a = hash('q' + seed + '-' + k), f = Math.sin(Math.PI * k / (n-1)); puffs.push({dx: (k/(n-1) - .5) * wid * .7, r: (12 + 34*f + (a % 8)) * s, up: 30*f*s}); }
+  ctx.save(); ctx.beginPath(); ctx.rect(x - wid, y - 260*s, wid*2, 260*s + 3*s); ctx.clip();
+  ctx.fillStyle = 'rgba(178,198,226,.95)'; for (const p of puffs){ ctx.beginPath(); ctx.arc(x + p.dx, y - p.r*.55 - (p.up||0) + 5*s, p.r, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffffff'; for (const p of puffs){ ctx.beginPath(); ctx.arc(x + p.dx - 4*s, y - p.r*.55 - (p.up||0) - 3*s, p.r*.93, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+
+/* stand 1 — welcome: a giant camphor tree with a swing, a rainbow, paper cranes */
+function bgWelcome(cx, by, u, t){
+  ctx.save(); ctx.globalAlpha = .5;
+  ['#ff6b6b','#ffa94d','#ffe066','#8ce99a','#74c0fc','#9775fa'].forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = 6*u; ctx.beginPath(); ctx.arc(cx - 40*u, by + 30*u, (175 - i*6)*u, Math.PI*1.05, Math.PI*1.95); ctx.stroke(); });
+  ctx.restore();
+  ell(cx + 30*u, by + 6*u, 170*u, 34*u, '#7fc65a');
+  const tx = cx + 40*u;
+  poly([[tx - 30*u, by], [tx - 12*u, by - 30*u], [tx - 10*u, by - 72*u], [tx + 12*u, by - 72*u], [tx + 14*u, by - 30*u], [tx + 34*u, by]], P.trunk);
+  poly([[tx + 4*u, by], [tx + 8*u, by - 30*u], [tx + 10*u, by - 72*u], [tx + 12*u, by - 72*u], [tx + 14*u, by - 30*u], [tx + 34*u, by]], P.trunkS);
+  ctx.strokeStyle = P.trunk; ctx.lineWidth = 7*u; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(tx - 6*u, by - 66*u); ctx.quadraticCurveTo(tx - 40*u, by - 84*u, tx - 66*u, by - 82*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx + 6*u, by - 66*u); ctx.quadraticCurveTo(tx + 40*u, by - 90*u, tx + 70*u, by - 92*u); ctx.stroke();
+  const blobs = [[-70,-96,38],[-30,-120,44],[20,-130,48],[66,-112,40],[96,-90,30],[-96,-80,26],[0,-96,46],[44,-86,38],[-48,-84,34]];
+  blobs.forEach(([dx, dy, r]) => circ(tx + dx*u, by + dy*u, r*u, P.leaf1));
+  blobs.forEach(([dx, dy, r]) => circ(tx + dx*u - 5*u, by + dy*u - 6*u, r*.86*u, P.leaf2));
+  blobs.forEach(([dx, dy, r]) => circ(tx + dx*u - 12*u, by + dy*u - 14*u, r*.45*u, P.leaf3));
+  const sw = Math.sin(t*.0016) * 7*u;
+  ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 1.4*u;
+  ctx.beginPath(); ctx.moveTo(tx - 56*u, by - 80*u); ctx.lineTo(tx - 58*u + sw, by - 20*u); ctx.moveTo(tx - 40*u, by - 82*u); ctx.lineTo(tx - 42*u + sw, by - 20*u); ctx.stroke();
+  rect(tx - 63*u + sw, by - 21*u, 26*u, 4*u, '#c89a63');
+  [['#ff8fab', 0], ['#ffd43b', 1], ['#ff6b6b', 2], ['#74c0fc', 3]].forEach(([c, k]) => {
+    const px = cx - 150*u + ((t*.018*u + k*95*u) % (300*u)), py = by - 150*u + k*12*u + Math.sin(t*.002 + k) * 8*u, f = Math.sin(t*.008 + k*2) * 5*u;
+    poly([[px - 9*u, py], [px + 9*u, py], [px + 2*u, py + 3*u]], c);
+    poly([[px - 2*u, py], [px + 4*u, py], [px - 6*u, py - 10*u - f]], c);
+    poly([[px - 2*u, py], [px + 4*u, py], [px + 10*u, py - 9*u - f]], 'rgba(255,255,255,.55)');
+  });
+}
+
+/* stand 2 — Augsburg Rathausplatz (Rathaus + Perlachturm) and the old Sakai lighthouse */
+function bgMe(cx, by, u, t){
+  const rx = cx - 72*u;
+  // Perlachturm
+  const px = rx - 70*u;
+  rect(px - 9*u, by - 150*u, 18*u, 150*u, P.cream); rect(px + 3*u, by - 150*u, 6*u, 150*u, P.creamS);
+  rect(px - 11*u, by - 154*u, 22*u, 5*u, P.creamS);
+  circ(px, by - 132*u, 6*u, '#ffffff'); ctx.strokeStyle = P.ink; ctx.lineWidth = 1*u; ctx.beginPath(); ctx.moveTo(px, by - 132*u); ctx.lineTo(px, by - 136*u); ctx.moveTo(px, by - 132*u); ctx.lineTo(px + 3*u, by - 131*u); ctx.stroke();
+  for (let k = 0; k < 6; k++) rect(px - 2*u, by - 110*u + k*18*u, 4*u, 7*u, '#6b7a8f');
+  onion(px, by - 154*u, 18*u, 24*u, P.patina, P.patinaS); rect(px - .8*u, by - 186*u, 1.6*u, 10*u, P.ink);
+  // Rathaus
+  const w = 118*u, h = 104*u;
+  rect(rx - w/2, by - h, w, h, P.cream); rect(rx + w/2 - 14*u, by - h, 14*u, h, P.creamS);
+  poly([[rx - 26*u, by - h], [rx, by - h - 30*u], [rx + 26*u, by - h]], P.cream);
+  poly([[rx, by - h - 30*u], [rx + 26*u, by - h], [rx + 10*u, by - h]], P.creamS);
+  circ(rx, by - h - 33*u, 3.4*u, '#8a9a3c');
+  for (const s of [-1, 1]){ const ox = rx + s*40*u; rect(ox - 8*u, by - h - 24*u, 16*u, 26*u, P.cream); onion(ox, by - h - 24*u, 17*u, 20*u, P.patina, P.patinaS); rect(ox - .7*u, by - h - 50*u, 1.4*u, 7*u, P.ink); }
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++){ const wx = rx - w/2 + 10*u + c*15.5*u, wy = by - h + 10*u + r*15*u; if (r === 5 && c === 3) continue; rect(wx, wy, 6*u, 8*u, '#5b6b80'); }
+  rect(rx - 7*u, by - 18*u, 14*u, 18*u, '#6b4f35');
+  // square
+  rect(cx - 170*u, by - 2*u, 210*u, 4*u, '#d8cdb4');
+  // sea + old Sakai lighthouse (wooden, hexagonal, 1877)
+  const lx = cx + 104*u;
+  rect(cx + 48*u, by - 6*u, 120*u, 8*u, P.water); rect(cx + 48*u, by - 6*u, 120*u, 2*u, '#9fd0ee');
+  poly([[lx - 22*u, by - 2*u], [lx + 22*u, by - 2*u], [lx + 16*u, by - 16*u], [lx - 16*u, by - 16*u]], P.stone);
+  poly([[lx - 12*u, by - 16*u], [lx + 12*u, by - 16*u], [lx + 7*u, by - 78*u], [lx - 7*u, by - 78*u]], P.white);
+  poly([[lx + 3*u, by - 16*u], [lx + 12*u, by - 16*u], [lx + 7*u, by - 78*u], [lx + 2*u, by - 78*u]], '#e2e3dc');
+  ctx.strokeStyle = 'rgba(44,58,79,.25)'; ctx.lineWidth = .8*u; ctx.beginPath(); ctx.moveTo(lx - 4*u, by - 16*u); ctx.lineTo(lx - 2*u, by - 78*u); ctx.stroke();
+  rect(lx - 2*u, by - 46*u, 4*u, 6*u, '#5b6b80');
+  rect(lx - 10*u, by - 82*u, 20*u, 4*u, P.ink);
+  rect(lx - 6*u, by - 94*u, 12*u, 12*u, '#cfe8f5'); ctx.strokeStyle = P.ink; ctx.strokeRect(lx - 6*u, by - 94*u, 12*u, 12*u);
+  poly([[lx - 9*u, by - 94*u], [lx + 9*u, by - 94*u], [lx, by - 104*u]], P.ink); circ(lx, by - 106*u, 2*u, P.ink);
+  // a little plane flying Augsburg → Sakai
+  const p = (t * .00012) % 1, ax = rx, bx = lx, fx = ax + (bx - ax) * p, fy = by - 170*u - Math.sin(p * Math.PI) * 26*u;
+  ctx.setLineDash([3*u, 5*u]); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.4*u; ctx.beginPath();
+  for (let k = 0; k <= 30; k++){ const q = p * k / 30, x = ax + (bx - ax) * q, y = by - 170*u - Math.sin(q * Math.PI) * 26*u; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
+  poly([[fx + 9*u, fy], [fx - 7*u, fy - 5*u], [fx - 3*u, fy], [fx - 7*u, fy + 5*u]], '#ffffff');
+  sign(rx - 30*u, by + 2*u, u, 'Augsburg'); sign(lx + 40*u, by + 2*u, u, '堺 Sakai');
+}
+
+/* stand 3 — a sawtooth-roof Banshu-ori weaving mill, dyed yarn drying, cotton field, farmhouse */
+function bgLoom(cx, by, u, t){
+  ell(cx - 20*u, by - 6*u, 200*u, 26*u, '#8ec96a');
+  const fx = cx - 96*u, teeth = 6, tw = 26*u, fw = teeth*tw;
+  rect(fx - 18*u, by - 112*u, 14*u, 112*u, '#a5573a'); rect(fx - 20*u, by - 116*u, 18*u, 6*u, '#8a4630');
+  for (let k = 0; k < 3; k++){ const a = (t*.0004 + k/3) % 1; ell(fx - 11*u + a*26*u, by - 122*u - a*46*u, (6 + a*10)*u, (5 + a*7)*u, 'rgba(255,255,255,' + (.75 - a*.7) + ')'); }
+  rect(fx, by - 44*u, fw, 44*u, '#7a6550'); rect(fx, by - 44*u, fw, 4*u, '#5f4e3d');
+  for (let k = 0; k < 6; k++) rect(fx + 8*u + k*tw, by - 32*u, 12*u, 14*u, '#cfe6f2');
+  for (let k = 0; k < teeth; k++){
+    const x0 = fx + k*tw;
+    poly([[x0, by - 44*u], [x0, by - 68*u], [x0 + tw, by - 44*u]], P.slate);
+    rect(x0, by - 68*u, 3*u, 24*u, '#cfe6f2'); poly([[x0 + 3*u, by - 66*u], [x0 + 3*u, by - 46*u], [x0 + 10*u, by - 52*u]], 'rgba(207,230,242,.6)');
+  }
+  // dyed yarn on drying poles (先染め)
+  const yx = cx + 30*u;
+  rect(yx, by - 58*u, 3*u, 58*u, P.trunkS); rect(yx + 84*u, by - 58*u, 3*u, 58*u, P.trunkS); rect(yx, by - 58*u, 87*u, 3*u, P.trunk);
+  ['#2B4A8B','#D99A1E','#953B60','#5C7D3A','#3d8bd4','#e46b4f'].forEach((c, k) => {
+    const sx = yx + 8*u + k*13*u, sw = Math.sin(t*.0018 + k) * 2*u;
+    poly([[sx, by - 55*u], [sx + 9*u, by - 55*u], [sx + 8*u + sw, by - 24*u], [sx + 1*u + sw, by - 24*u]], c);
+    rect(sx + 1*u + sw, by - 26*u, 7*u, 2*u, 'rgba(0,0,0,.18)');
+  });
+  // farmhouse with tiled roof
+  const hx = cx + 158*u;
+  rect(hx - 22*u, by - 30*u, 44*u, 30*u, '#f4efe2'); rect(hx - 5*u, by - 18*u, 10*u, 18*u, '#6b4f35');
+  poly([[hx - 32*u, by - 28*u], [hx + 32*u, by - 28*u], [hx + 20*u, by - 50*u], [hx - 20*u, by - 50*u]], '#4a5568');
+  // cotton field
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++){
+    const x = cx - 150*u + c*16*u + r*6*u, y = by + 6*u + r*7*u;
+    circ(x, y, 5*u, '#4c8f3c'); circ(x - 2*u, y - 3*u, 2.2*u, '#ffffff'); circ(x + 2.5*u, y - 1*u, 1.8*u, '#ffffff');
+  }
+  sign(cx + 120*u, by + 4*u, u, '播州織');
+}
+
+/* stand 4 — one landmark per concert town: Sakai (Daisen kofun), Nishiwaki (Tera Dome), Kōta (Honkō-ji) */
+function bgTour(cx, by, u, t){
+  // Sakai — the keyhole-shaped Daisen kofun in its moat, with a plain torii at the worship place
+  const kx = cx - 118*u;
+  ell(kx, by - 4*u, 58*u, 12*u, P.water);
+  ell(kx - 10*u, by - 14*u, 40*u, 26*u, P.leaf1); poly([[kx + 8*u, by - 4*u], [kx + 52*u, by - 4*u], [kx + 46*u, by - 26*u], [kx + 14*u, by - 30*u]], P.leaf1);
+  for (let k = 0; k < 14; k++) circ(kx - 44*u + (hash('kf' + k) % 92)*u, by - 12*u - (hash('kg' + k) % 26)*u, (5 + hash('kh' + k) % 4)*u, k % 2 ? P.leaf2 : '#3d8a40');
+  const gx = kx + 4*u, gy = by + 4*u;
+  rect(gx - 9*u, gy - 18*u, 2.4*u, 18*u, '#efe9dc'); rect(gx + 6.6*u, gy - 18*u, 2.4*u, 18*u, '#efe9dc');
+  rect(gx - 12*u, gy - 20*u, 24*u, 2.6*u, '#efe9dc'); rect(gx - 10*u, gy - 15*u, 20*u, 1.6*u, '#efe9dc');
+  sign(kx - 42*u, by + 6*u, u, '堺');
+  // Nishiwaki — Tera Dome observatory at the "navel of Japan"
+  const nx = cx;
+  ell(nx, by - 4*u, 52*u, 18*u, '#86c763');
+  rect(nx - 30*u, by - 40*u, 60*u, 30*u, '#eef0ee'); rect(nx + 14*u, by - 40*u, 16*u, 30*u, '#d7dcdc');
+  for (let k = 0; k < 4; k++) rect(nx - 24*u + k*11*u, by - 30*u, 6*u, 8*u, '#5b6b80');
+  ctx.fillStyle = '#dfe6ea'; ctx.beginPath(); ctx.arc(nx - 6*u, by - 40*u, 20*u, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#c4ced6'; ctx.beginPath(); ctx.arc(nx - 6*u, by - 40*u, 20*u, Math.PI*1.5, 0); ctx.lineTo(nx - 6*u, by - 40*u); ctx.fill();
+  rect(nx - 8*u, by - 60*u, 4*u, 20*u, '#9aa8b4');
+  ctx.fillStyle = '#e9edef'; ctx.beginPath(); ctx.arc(nx + 22*u, by - 40*u, 9*u, Math.PI, 0); ctx.fill();
+  sign(nx + 40*u, by + 6*u, u, '西脇');
+  // Kōta — Honkō-ji, the hydrangea temple
+  const tx = cx + 118*u;
+  rect(tx - 34*u, by - 8*u, 68*u, 8*u, P.stone);
+  rect(tx - 26*u, by - 34*u, 52*u, 26*u, '#efe6d2');
+  for (let k = 0; k < 5; k++) rect(tx - 25*u + k*12.2*u, by - 34*u, 3*u, 26*u, '#8a4b2f');
+  ctx.fillStyle = '#4f5a66'; ctx.beginPath(); ctx.moveTo(tx - 46*u, by - 34*u); ctx.quadraticCurveTo(tx - 30*u, by - 38*u, tx - 22*u, by - 54*u); ctx.lineTo(tx + 22*u, by - 54*u); ctx.quadraticCurveTo(tx + 30*u, by - 38*u, tx + 46*u, by - 34*u); ctx.quadraticCurveTo(tx, by - 40*u, tx - 46*u, by - 34*u); ctx.fill();
+  rect(tx - 24*u, by - 58*u, 48*u, 4*u, '#3f4954');
+  for (let k = 0; k < 11; k++){ const x = tx - 50*u + k*10*u, y = by + 2*u + (k % 2)*3*u; ['#7aa0e0','#a58ad8','#e59ac0'].forEach((c, j) => circ(x + (j - 1)*3*u, y - (j % 2)*3*u, 3.6*u, c)); }
+  sign(tx + 46*u, by + 8*u, u, '幸田');
+}
+
+/* stand 5 — a flower meadow under a rose arch */
+function bgPlant(cx, by, u, t){
+  ell(cx, by - 4*u, 190*u, 24*u, '#93cf6b');
+  ctx.strokeStyle = '#8c6a46'; ctx.lineWidth = 5*u; ctx.beginPath(); ctx.arc(cx - 40*u, by, 42*u, Math.PI, 0); ctx.stroke();
+  for (let k = 0; k < 18; k++){ const a = Math.PI + k/17*Math.PI, x = cx - 40*u + Math.cos(a)*42*u, y = by + Math.sin(a)*42*u; circ(x, y, 6*u, P.leaf2); circ(x + 2*u, y - 2*u, 3.2*u, ['#ff8fab','#ffffff','#ffd43b'][k % 3]); }
+  for (let k = 0; k < 60; k++){ const x = cx - 180*u + (hash('mf' + k) % 360)*u, y = by - 2*u + (hash('mg' + k) % 22)*u; circ(x, y, 2.4*u, ['#ff6b6b','#ffd43b','#ffffff','#9775fa','#ff8fab'][k % 5]); }
+}
+
+/* stand 6 — an open notebook resting in the grass, a pressed flower and a pencil */
+function bgMemory(cx, by, u, t){
+  ell(cx, by - 2*u, 180*u, 22*u, '#8ec96a');
+  const w = 92*u, h = 70*u, y0 = by - 84*u;
+  poly([[cx - w, y0 + 8*u], [cx, y0 + 14*u], [cx, y0 + h + 14*u], [cx - w, y0 + h + 6*u]], '#fffdf3');
+  poly([[cx, y0 + 14*u], [cx + w, y0 + 8*u], [cx + w, y0 + h + 6*u], [cx, y0 + h + 14*u]], '#fbf6e6');
+  ctx.strokeStyle = 'rgba(80,120,180,.35)'; ctx.lineWidth = .8*u;
+  for (let k = 1; k < 7; k++){ ctx.beginPath(); ctx.moveTo(cx - w + 6*u, y0 + 8*u + k*9*u); ctx.lineTo(cx - 6*u, y0 + 14*u + k*9*u); ctx.moveTo(cx + 6*u, y0 + 14*u + k*9*u); ctx.lineTo(cx + w - 6*u, y0 + 8*u + k*9*u); ctx.stroke(); }
+  for (let k = 0; k < 8; k++) circ(cx, y0 + 20*u + k*8*u, 2.2*u, '#8a93a6');
+  drawFlowerHead(ctx, {n: 7, s: 'spring', name: 'memory'}, cx - 46*u, y0 + 40*u, 2.2*u, t);
+  ctx.strokeStyle = 'rgba(30,39,64,.6)'; ctx.lineWidth = 1.1*u; ctx.beginPath();
+  for (let k = 0; k < 3; k++){ ctx.moveTo(cx + 16*u, y0 + 30*u + k*12*u); for (let j = 1; j < 9; j++) ctx.lineTo(cx + 16*u + j*6*u, y0 + 30*u + k*12*u + Math.sin(j*1.7 + k)*2*u); } ctx.stroke();
+  ctx.save(); ctx.translate(cx + 70*u, by - 8*u); ctx.rotate(-.5); rect(-30*u, -3*u, 52*u, 6*u, '#ffd43b'); poly([[22*u, -3*u], [32*u, 0], [22*u, 3*u]], '#e8c9a0'); rect(-34*u, -3*u, 5*u, 6*u, '#ff8fab'); ctx.restore();
+}
+const BACKDROPS = {welcome: bgWelcome, me: bgMe, loom: bgLoom, tour: bgTour, plant: bgPlant, memory: bgMemory};
+
+function drawCan(x, y, u, tilt){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(u, u);
+  ctx.strokeStyle = '#2f8f89'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(-4, -20, 16, Math.PI*1.05, Math.PI*1.95); ctx.stroke();
+  poly([[18, -4], [46, -26], [50, -22], [24, 4]], '#2f8f89'); ell(50, -26, 6, 8, '#d9a52b');
+  ctx.fillStyle = '#3aa6a0'; ctx.beginPath(); ctx.moveTo(-24, -18); ctx.lineTo(22, -18); ctx.lineTo(26, 16); ctx.quadraticCurveTo(0, 22, -28, 16); ctx.closePath(); ctx.fill();
+  rect(-25, -18, 48, 4, '#d9a52b'); rect(-27, 10, 53, 3, '#d9a52b');
+  ell(-10, -4, 5, 8, 'rgba(255,255,255,.35)');
+  ctx.restore();
+}
+
+function frame(t){
+  if (!W){ requestAnimationFrame(frame); return; }
+  if (!drag) camX += (camT - camX) * .1;
+  const u = clamp(W / 400, .8, 1.5), horizon = H * .34;
+  // sky
+  const g = ctx.createLinearGradient(0, 0, 0, horizon);
+  g.addColorStop(0, '#2c7fd4'); g.addColorStop(.55, '#7cc0ee'); g.addColorStop(1, '#dff1f6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const sg = ctx.createRadialGradient(W*.16, H*.07, 4, W*.16, H*.07, W*.5); sg.addColorStop(0, 'rgba(255,250,220,.95)'); sg.addColorStop(.12, 'rgba(255,248,214,.45)'); sg.addColorStop(1, 'rgba(255,248,214,0)');
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, horizon);
+  // clouds
+  for (const c of clouds){ const span = W * 2.4, x = ((c.x * span - camX * .06 - t * .004) % span + span) % span - W * .6; cumulus(x, H * (.08 + c.y * .7), c.s * u * .72, c.seed); }
+  // far mountains and near hills
+  const layers = [[.1, horizon - 34*u, '#8fb8d8'], [.22, horizon - 18*u, '#7fb7a0'], [.4, horizon - 4*u, '#86c763']];
+  layers.forEach(([par, base, col], L) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, base - ridge(x + camX * par, L) * u * (L === 2 ? .5 : 1));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  });
+  // painted backdrop for each stand
+  const ub = Math.min(u * 1.25, W / 340);
+  for (let i = 0; i < stations.length; i++){
+    const sx = W/2 + (stationX(i) - camX);
+    if (sx < -W*.6 || sx > W*1.6) continue;
+    const fn = BACKDROPS[stations[i].id]; if (fn) fn(sx, horizon + 2*u, ub, t);
+  }
+  // meadow
+  const gg = ctx.createLinearGradient(0, horizon, 0, H);
+  gg.addColorStop(0, '#8fd062'); gg.addColorStop(.3, '#6dbb4f'); gg.addColorStop(1, '#3f8a3e');
+  ctx.fillStyle = gg; ctx.fillRect(0, horizon + 2*u, W, H - horizon);
+  for (const q of tufts){ const x = ((q.x * worldW() - camX) % (worldW() + 40) + worldW() + 40) % (worldW() + 40) - 20, y = H * q.y, sway = Math.sin(t * .002 + q.x * 40) * 2;
+    ctx.strokeStyle = ['#4f9a3c','#5aa846','#3f8a3e','#78c25a','#4f9a3c'][q.c]; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 4 + sway, y - 8); ctx.moveTo(x, y); ctx.lineTo(x + sway, y - 11); ctx.moveTo(x + 3, y); ctx.lineTo(x + 5 + sway, y - 7); ctx.stroke(); }
+  // stepping-stone path
+  ctx.fillStyle = '#d6d2c2';
+  for (let i = Math.floor((camX - 60)/74); i < (camX + W + 60)/74; i++){ const x = i*74 - camX + (hash('st'+i) % 14), y = H*.41 + (hash('sy'+i) % 6); ctx.beginPath(); ctx.ellipse(x, y, 20 + hash('sw'+i)%8, 6.5, 0, 0, 7); ctx.fill(); }
+  // flowers, back to front
+  const list = state.flowers.map(f => ({f, p: flowerPos(f)})).sort((a,b) => a.p.row - b.p.row);
+  for (const {f, p} of list){
+    const x = p.x - camX; if (x < -40 || x > W + 40) continue;
+    let sc = p.s; const b = born.get(f.n); if (b){ const k = clamp((t - b)/1300, 0, 1); sc *= (1 - Math.pow(1 - k, 3)) * (1 + Math.sin(k*Math.PI)*.25); }
+    const hi = (focus && focus.n === f.n) || (songIdx >= 0 && songOrder[songIdx] && songOrder[songIdx].n === f.n);
+    drawFlower(ctx, f, x, p.y, sc, t, 0, hi);
+  }
+  // falling leaves / petals
+  for (const q of parts){
+    q.y += q.v * .0016; q.x += Math.sin(t*.001 + q.a) * .0006; q.a += .01;
+    if (q.y > .5){ q.y = -.03; q.x = Math.random(); }
+    const x = ((q.x*W - camX*.15) % W + W) % W, y = q.y * H;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(q.a);
+    if (PARTICLE_KIND === 'leaf'){ ctx.fillStyle = ['#e8552f','#f08c2a','#d9412e'][q.hue]; ctx.beginPath(); for (let k = 0; k < 10; k++){ const r = k%2 ? 2.2*q.s : 5*q.s; ctx.lineTo(Math.cos(k*.628)*r, Math.sin(k*.628)*r); } ctx.fill(); }
+    else if (PARTICLE_KIND === 'snow'){ ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(0, 0, 1.8*q.s, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = '#f9c5d5'; ctx.beginPath(); ctx.ellipse(0, 0, 2.6*q.s, 4*q.s, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  // the magic watering can: floats down over the planting stand, pours sparkles on a new flower
+  const pouring = t < can.pourUntil, show = pouring || sid() === 'plant';
+  let tx = W * .64, ty = show ? H * .14 : -160;
+  if (pouring && focus){ const p = flowerPos(focus); tx = p.x - camX - 56*u; ty = p.y - 96*u; }
+  can.x += (tx - can.x) * .08; can.y += (ty - can.y) * .07;
+  can.tilt += ((pouring ? .6 : Math.sin(t*.002) * .07) - can.tilt) * .1;
+  if (can.y > -120){
+    if (show){ for (let k = 0; k < 3; k++){ const a = t*.003 + k*2.1; circ(can.x + Math.cos(a)*44*u, can.y - 12*u + Math.sin(a)*22*u, 1.6*u, 'rgba(255,240,170,' + (.5 + .5*Math.sin(t*.01 + k)) + ')'); } }
+    drawCan(can.x, can.y + Math.sin(t*.0024)*4*u, u, can.tilt);
+    if (pouring){ const c = Math.cos(can.tilt), s = Math.sin(can.tilt); can.drops.push({x: can.x + (50*c + 26*s)*u, y: can.y + (50*s - 26*c)*u, vx: (Math.random() - .3)*.8, vy: 1 + Math.random(), life: 1}); }
+  }
+  for (const d of can.drops){ d.x += d.vx; d.y += d.vy; d.vy += .12; d.life -= .02; }
+  can.drops = can.drops.filter(d => d.life > 0);
+  for (const d of can.drops){ circ(d.x, d.y, 2.2*u*d.life + .5, 'rgba(150,220,255,' + d.life + ')'); if (Math.random() < .3) circ(d.x + 3, d.y - 2, 1.2, 'rgba(255,240,160,' + d.life + ')'); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- camera & touch on the garden ---------- */
+function focusX(){
+  if (focus){ const p = flowerPos(focus); return clamp(p.x - W*.5, 0, Math.max(0, worldW() - W)); }
+  return stationX(cur);
+}
+cv.addEventListener('pointerdown', e => { drag = {x0: e.clientX, cam0: camX, moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x0; if (Math.abs(dx) > 8) drag.moved = true; if (drag.moved) camX = clamp(drag.cam0 - dx, -W*.3, worldW() - W*.7); });
+cv.addEventListener('pointerup', e => {
+  if (!drag) return; const d = drag; drag = null;
+  if (!d.moved){ tapGarden(e.clientX, e.clientY); return; }
+  const dx = e.clientX - d.x0;
+  focus = null; hidePop();
+  if (Math.abs(dx) > W*.18) go(cur + (dx < 0 ? 1 : -1)); else { camT = stationX(cur); }
+});
+cv.addEventListener('pointercancel', () => { drag = null; camT = focusX(); });
+function tapGarden(x, y){
+  let best = null, bd = 30;
+  for (const f of state.flowers){ const p = flowerPos(f); const fx = p.x - camX, fy = p.y - 22*p.s; const d = Math.hypot(fx - x, fy - y); if (d < bd){ bd = d; best = f; } }
+  if (best){ playFlower(best); showFlower(best); } else hidePop();
+}
+
+/* ---------- navigation ---------- */
+function go(i, keepFocus){
+  i = clamp(i, 0, stations.length - 1);
+  if (!keepFocus){ focus = null; hidePop(); }
+  cur = i; camT = focusX();
+  renderStation();
+}
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => { if (e.target.closest('input,select,textarea')) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+function renderNav(){
+  $('#dots').innerHTML = stations.map((s, i) => '<i class="' + (i === cur ? 'on' : '') + '"></i>').join('');
+  $('#navlabel').textContent = stations[cur].ja;
+  $('#prev').disabled = cur === 0; $('#next').disabled = cur === stations.length - 1;
+  $('#count').innerHTML = '花 <b>' + state.flowers.length + '</b> 輪';
+}
+
+/* ---------- stations ---------- */
+const sid = () => stations[cur].id;
+function renderStation(){
+  if (cleanup){ cleanup(); cleanup = null; }
+  const el = $('#stand'); el.classList.remove('min'); el.classList.toggle('notebook', sid() === 'memory');
+  el.innerHTML = '<button class="fold" id="fold" type="button">庭を見る ▾</button>' + (VIEWS[sid()] || (() => ''))();
+  el.scrollTop = 0;
+  $('#fold').onclick = () => { const m = el.classList.toggle('min'); $('#fold').textContent = m ? '開く ▴' : '庭を見る ▾'; };
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go === 'next' ? cur + 1 : stations.findIndex(s => s.id === b.dataset.go)));
+  (BIND[sid()] || (() => {}))(el);
+  renderNav();
+}
+const linkList = () => '<div class="links">' + LINKS.map(l => '<a href="' + esc(l.url) + '" target="_blank" rel="noopener"><span>' + esc(l.ja) + '<small>' + esc(l.en) + '</small></span><span>↗</span></a>').join('') + '</div>';
+const VIEWS = {
+  welcome(){
+    const n = state.flowers.length;
+    if (isOwner) return '<div class="eyebrow">ようこそ · Welcome</div><h2>はじめまして</h2>' +
+      '<p>ドイツから来たピアニスト、コンスタンティン・ルキノフです。言葉はあまり通じなくても、音楽と花でつながれたらうれしいです。</p>' +
+      '<p class="en">Hello! I’m Konstantin Lukinov, a pianist from Germany. We may not share a language, but we can share music and flowers.</p>' +
+      '<p class="stat">この庭には <b>' + n + '</b> 輪の花が咲いています。</p>' +
+      '<div class="row"><button class="btn" data-go="next" type="button">庭を歩く →</button>' + (n ? '<button class="btn ghost" id="song" type="button">庭の歌を聴く</button>' : '') + '</div>';
+    return '<div class="eyebrow">ようこそ · Welcome</div><h2>出会いの庭</h2>' +
+      '<p>2026年の秋、ターリストリオの日本ツアーで、ピアニストのコンスタンティン・ルキノフと出会った人たちが、一輪ずつ花を植えた庭です。</p>' +
+      '<p class="en">A garden planted one flower at a time by the people Konstantin Lukinov met on Talistrio’s 2026 tour of Japan.</p>' +
+      '<p class="stat">' + (n ? 'いま <b>' + n + '</b> 輪の花が咲いています。花にふれると音が鳴ります。' : 'まだ花はありません。最初の一輪を待っています。') + '</p>' +
+      '<div class="row"><button class="btn" data-go="next" type="button">庭を歩く →</button>' + (n ? '<button class="btn ghost" id="song" type="button">庭の歌を聴く</button>' : '') + '</div>';
+  },
+  me(){
+    return '<div class="eyebrow">わたし · About me</div><h2>コンスタンティン・ルキノフ</h2>' +
+      '<div id="photo-slot"><div class="keys" aria-hidden="true">' + [0,1,0,1,0,0,1,0,1,0,1,0,0,1].map(b => '<i class="' + (b ? 'b' : '') + '"></i>').join('') + '</div></div>' +
+      '<p>ドイツ・バイエルン州のアウクスブルクに住んでいます。ピアニスト、作曲家、そしてピアノの先生です。</p>' +
+      '<p>ヴァイオリンのエリーザ・グンマー、チェロの岡田琢朗と「ターリストリオ」として演奏しています。</p>' +
+      '<canvas class="map" id="map" aria-label="アウクスブルクから堺まで"></canvas>' +
+      '<p class="en">Pianist, composer and piano teacher from Augsburg, Bavaria. I play in Talistrio with Elisa Gummer (violin) and Takuro Okada (cello).</p>';
+  },
+  loom(){
+    return '<div class="eyebrow">播州織 · Banshu-Ori</div><h2>糸から生まれた音楽</h2>' +
+      '<p>西脇の播州織は、糸を先に染めてから織る布です。織物の工場の音を取り入れて、ぼくは『Banshu-Ori 1』『Banshu-Ori 2』という二つの曲を書きました。</p>' +
+      '<p><b>指で糸をなでてみてください。</b>あなたの音で、布が少しずつ織られていきます。</p>' +
+      '<canvas class="loom" id="loom" aria-label="織機"></canvas>' +
+      '<p class="en">♪ いま庭に流れているのが『Banshu-Ori 2』です。 · The music you hear is Banshu-Ori 2.</p>' +
+      '<p class="en">Banshu-ori is yarn-dyed cloth from Nishiwaki. My two pieces grew out of the sounds of its weaving mills. Stroke the threads to weave with me.</p>';
+  },
+  tour(){
+    const today = jst().iso;
+    return '<div class="eyebrow">ツアー 2026 · Tour</div><h2>ターリストリオ 日本ツアー</h2>' +
+      '<ul class="concerts">' + CONCERTS.map(c => '<li class="' + (c.d < today ? 'past' : '') + '"><div><div class="c-date">' + esc(c.date) + '</div><div class="c-time">' + esc(c.time) + '</div></div><div class="c-body"><b>' + esc(c.city) + '</b> <span class="en">' + esc(c.ro) + '</span><br>' + esc(c.hall) +
+        (c.url ? '<br><a href="' + esc(c.url) + '" target="_blank" rel="noopener">公演の詳細 ↗</a>' : '') + (c.d < today ? '<br><span class="en">終わりました。ありがとうございました！</span>' : '') + '</div></li>').join('') + '</ul>' +
+      '<div class="chips"><span>Mendelssohn</span><span>Babajanian</span><span>Ishiwaka</span><span>Banshu-Ori</span><span>Elgar</span><span>赤とんぼ</span></div>' +
+      '<p class="en" style="margin-top:10px">Elisa Gummer, violin · Takuro Okada, cello · Konstantin Lukinov, piano</p>';
+  },
+  talk(){
+    return '<div class="eyebrow">話そう · Let’s talk</div><h2>ことばの橋</h2>' +
+      '<p>日本語で書いてください。ぼくにはロシア語で届きます。ぼくの言葉は日本語で届きます。</p>' +
+      '<p class="ru">Положи телефон между вами: верхняя половина повёрнута к собеседнику, нижняя — к тебе. Готовые фразы работают и без связи.</p>' +
+      '<div class="row"><button class="btn" id="open-talk" type="button">話し始める</button></div>';
+  },
+  plant(){
+    const c = tourCity(), d = jst();
+    return '<div class="eyebrow">花を植える · Plant a flower</div><h2>あなたの花を一輪</h2>' +
+      '<p>好きな季節を選んで、名前を書いてください。花はこの庭で咲き続けます。</p>' +
+      '<div class="seasons" role="group" aria-label="季節">' + Object.entries(SEASONS).map(([k, s]) => '<button class="season" type="button" data-s="' + k + '" aria-pressed="' + (picked === k) + '"><canvas width="104" height="116"></canvas><b>' + s.ja + '</b><span>' + s.fl + '</span></button>').join('') + '</div>' +
+      '<div class="field"><label for="nick">お名前・ニックネーム（庭に表示されます）</label><input id="nick" maxlength="20" autocomplete="off" placeholder="例：さくら"></div>' +
+      '<div class="field"><label for="word">ひとこと（なくても大丈夫）</label><input id="word" maxlength="40" autocomplete="off" placeholder="例：また会いましょう"></div>' +
+      '<div class="row"><button class="btn warm" id="plant" type="button" disabled>植える</button></div>' +
+      '<p class="where">' + esc(c[0]) + ' · ' + d.m + '月' + d.d + '日</p>';
+  },
+  memory(){
+    const f = focus;
+    const qrNote = f ? '' : '<div class="field" style="margin-top:12px"><label for="find-n">自分の花をさがす（番号）· Find your flower</label><div style="display:flex;gap:8px"><input id="find-n" type="number" inputmode="numeric" min="1" placeholder="例：12"><button class="btn" id="find" type="button">さがす</button></div></div>';
+    return '<div class="eyebrow">思い出 · Memory</div>' +
+      (f ? '<h2>' + f.n + '番目の花</h2><div class="mine"><canvas id="mine-cv" width="128" height="144"></canvas><div><b>' + esc(f.name) + '</b><br>' + esc(f.city) + ' · ' + esc(f.d) + (f.word ? '<br>「' + esc(f.word) + '」' : '') + '</div></div>'
+         : '<h2>また会いましょう</h2>') +
+      (PAGE_URL ? '<div class="qr-wrap"><div id="qr"></div><p>' + (f ? 'このQRコードを写真に撮ってください。家に帰ってからも、あなたの花をここで見られます。' : 'このQRコードで、いつでもこの庭に戻ってこられます。') + '</p></div>' : '') + qrNote +
+      '<p class="en">' + (f ? 'Take a photo of this code. From home you can visit the garden and find your flower, number ' + f.n + '.' : 'Come back to the garden any time.') + '</p>' +
+      linkList() +
+      (location.hash !== '#home' ? '<div class="row"><button class="btn ghost" id="next-guest" type="button">次の方へ ↺</button></div>' : '');
+  }
+};
+const BIND = {
+  welcome(el){ const b = el.querySelector('#song'); if (b) b.onclick = toggleSong; },
+  me(el){
+    const img = new Image(); img.alt = 'コンスタンティン・ルキノフ'; img.className = 'photo';
+    img.onload = () => { const s = el.querySelector('#photo-slot'); if (s){ s.innerHTML = ''; s.appendChild(img); } };
+    cleanup = mountMap(el.querySelector('#map'));
+  },
+  loom(el){
+    const stop = mountLoom(el.querySelector('#loom'));
+    setMusicLevel(.28);
+    cleanup = () => { stop(); setMusicLevel(.5); };
+  },
+  talk(el){ el.querySelector('#open-talk').onclick = openTalk; },
+  plant(el){
+    el.querySelectorAll('.season').forEach(b => {
+      const c = b.querySelector('canvas').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+      drawFlower(c, {n: 1, s: b.dataset.s, name: b.dataset.s}, 26, 52, 1.55, 0, 0, false);
+      b.onclick = () => { picked = b.dataset.s; el.querySelectorAll('.season').forEach(x => x.setAttribute('aria-pressed', x === b)); pluck(noteFreq(4 + Object.keys(SEASONS).indexOf(picked)), TIMBRE[picked]); check(); };
+    });
+    const nick = el.querySelector('#nick'), btn = el.querySelector('#plant');
+    const check = () => { btn.disabled = !(picked && cleanText(nick.value, 20)); };
+    nick.oninput = check; check();
+    btn.onclick = () => plant(cleanText(nick.value, 20), cleanText(el.querySelector('#word').value, 40));
+  },
+  memory(el){
+    if (focus){ const c = el.querySelector('#mine-cv').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); drawFlower(c, focus, 32, 62, 1.7, 0, 0, false); }
+    const q = el.querySelector('#qr');
+    if (q && window.QRCode){ try { new QRCode(q, {text: PAGE_URL + (focus ? '#f' + focus.n : ''), width: 300, height: 300, colorDark: '#1E2740', colorLight: '#EEF1EC', correctLevel: QRCode.CorrectLevel.M}); } catch(e){ q.textContent = PAGE_URL; } }
+    else if (q){ q.style.lineHeight = '1.4'; q.textContent = PAGE_URL; }
+    const ng = el.querySelector('#next-guest'); if (ng) ng.onclick = () => { focus = null; picked = null; go(0); showIntro(); };
+    const fb = el.querySelector('#find');
+    if (fb) fb.onclick = () => { const n = +el.querySelector('#find-n').value; const f = state.flowers.find(f => f.n === n); if (f){ focus = f; go(cur, true); playFlower(f); } else toast('その番号の花は見つかりませんでした。'); };
+  }
+};
+
+/* ---------- map (Augsburg → Sakai) ---------- */
+function mountMap(c){
+  const x = c.getContext('2d'); let w, h, start = performance.now(), alive = true;
+  const R = 6371, rad = d => d*Math.PI/180;
+  const A = [48.3705, 10.8978], B = [34.5733, 135.4830];
+  const km = Math.round(2*R*Math.asin(Math.sqrt(Math.sin(rad(B[0]-A[0])/2)**2 + Math.cos(rad(A[0]))*Math.cos(rad(B[0]))*Math.sin(rad(B[1]-A[1])/2)**2)) / 100) * 100;
+  function size(){ w = c.clientWidth; h = c.clientHeight; c.width = w*2; c.height = h*2; x.setTransform(2, 0, 0, 2, 0, 0); }
+  size();
+  c.onclick = () => { start = performance.now(); };
+  function pt(p){ const ax = 28, bx = w - 28, y0 = h - 26, cy = 8; const u = 1-p; return [u*u*ax + 2*u*p*(w/2) + p*p*bx, u*u*y0 + 2*u*p*cy + p*p*y0]; }
+  function draw(t){
+    if (!alive) return;
+    x.clearRect(0, 0, w, h);
+    x.setLineDash([3, 5]); x.strokeStyle = 'rgba(43,74,139,.55)'; x.lineWidth = 1.5; x.beginPath();
+    for (let i = 0; i <= 40; i++){ const [px, py] = pt(i/40); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#953B60'; for (const p of [0, 1]){ const [px, py] = pt(p); x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fill(); }
+    x.fillStyle = '#1E2740'; x.font = '700 12px "Zen Kaku Gothic New",system-ui,sans-serif'; x.textAlign = 'left'; x.fillText('Augsburg', 12, h - 6); x.textAlign = 'right'; x.fillText('堺 Sakai', w - 12, h - 6);
+    x.textAlign = 'center'; x.fillStyle = '#505a74'; x.font = '12px "Zen Kaku Gothic New",system-ui,sans-serif'; x.fillText('約 ' + km.toLocaleString('ja-JP') + ' km', w/2, h - 6);
+    const p = clamp((t - start)/2600, 0, 1), e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2)/2;
+    const [px, py] = pt(e), [qx, qy] = pt(Math.min(1, e + .01));
+    x.save(); x.translate(px, py); x.rotate(Math.atan2(qy - py, qx - px)); x.fillStyle = '#2B4A8B';
+    x.beginPath(); x.moveTo(9, 0); x.lineTo(-7, -6); x.lineTo(-3, 0); x.lineTo(-7, 6); x.closePath(); x.fill(); x.restore();
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  return () => { alive = false; };
+}
+
+/* ---------- loom ---------- */
+function mountLoom(c){
+  const x = c.getContext('2d'); let w, h, alive = true, lastX = null, down = false;
+  const COLS = ['#2B4A8B','#D99A1E','#5C7D3A','#953B60','#E9E3D2','#2B4A8B','#D99A1E','#1E2740','#953B60'];
+  const N = COLS.length, amp = new Array(N).fill(0), rows = [];
+  function size(){ w = c.clientWidth; h = c.clientHeight; c.width = w*2; c.height = h*2; x.setTransform(2, 0, 0, 2, 0, 0); }
+  size();
+  const sx = i => (i + .5) * w / N;
+  function strike(i){ amp[i] = 7; pluck(noteFreq(i + 2), {type: 'triangle', dur: 1.5, bright: 2600}); rows.push(COLS[(i + 3) % N]); if (rows.length > 60) rows.shift(); }
+  function cross(nx){ if (lastX !== null){ const a = Math.min(lastX, nx), b = Math.max(lastX, nx); for (let i = 0; i < N; i++){ const X = sx(i); if (X > a && X <= b) strike(i); } } lastX = nx; }
+  const local = e => e.clientX - c.getBoundingClientRect().left;
+  c.addEventListener('pointerdown', e => { e.stopPropagation(); down = true; c.setPointerCapture(e.pointerId); const nx = local(e); let bi = -1, bd = 16; for (let i = 0; i < N; i++){ const d = Math.abs(sx(i) - nx); if (d < bd){ bd = d; bi = i; } } if (bi >= 0) strike(bi); lastX = nx; });
+  c.addEventListener('pointermove', e => { if (down) cross(local(e)); });
+  const up = () => { down = false; lastX = null; };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  function draw(t){
+    if (!alive) return;
+    x.fillStyle = '#E1E7DF'; x.fillRect(0, 0, w, h);
+    const top = 14, sb = h*.52, cb = h - 14, rowH = 5;
+    x.fillStyle = '#6B4F35'; x.fillRect(0, 2, w, 10); x.fillRect(0, cb, w, 10);
+    x.fillStyle = 'rgba(107,79,53,.35)'; x.fillRect(0, sb, w, 4);
+    for (let i = 0; i < N; i++){
+      const X = sx(i), off = Math.sin(t*.06 + i) * amp[i]; amp[i] *= .92;
+      x.strokeStyle = COLS[i]; x.lineWidth = 3; x.beginPath(); x.moveTo(X, top); x.quadraticCurveTo(X + off, (top + sb)/2, X, sb); x.stroke();
+    }
+    const sub = N*4, cw = w/sub, R = Math.floor((cb - sb - 6)/rowH), vis = rows.slice(-R);
+    for (let c2 = 0; c2 < sub; c2++){ x.fillStyle = COLS[Math.floor(c2/4)]; x.fillRect(c2*cw, sb + 4, cw - .4, cb - sb - 4); }
+    vis.forEach((col, k) => { const y = cb - (k + 1)*rowH; for (let c2 = 0; c2 < sub; c2++){ if ((k + c2) % 2 === 0){ x.fillStyle = col; x.fillRect(c2*cw, y, cw, rowH); } } x.fillStyle = 'rgba(0,0,0,.06)'; x.fillRect(0, y, w, .6); });
+    if (!rows.length){ x.fillStyle = 'rgba(30,39,64,.55)'; x.font = '700 13px "Zen Kaku Gothic New",system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('← 糸をなでて →', w/2, top + (sb - top)/2 + 4); }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  return () => { alive = false; };
+}
+
+/* ---------- flower card ---------- */
+function showFlower(f){
+  const pop = $('#pop');
+  pop.innerHTML = '<button class="x" type="button" aria-label="閉じる">×</button><h3>' + esc(f.name) + '</h3><p>' + f.n + '番目の花 · ' + SEASONS[f.s].ja + 'の' + SEASONS[f.s].fl + '</p><p>' + esc(f.city) + ' · ' + esc(f.d) + '</p>' + (f.word ? '<p>「' + esc(f.word) + '」</p>' : '') +
+    (isOwner ?'<div class="row" id="del-row"><button class="btn ghost" type="button" id="del">Удалить цветок</button></div>' : '');
+  pop.hidden = false;
+  pop.querySelector('.x').onclick = hidePop;
+  const del = pop.querySelector('#del');
+  if (del) del.onclick = () => {
+    pop.querySelector('#del-row').innerHTML = '<span class="ru" style="align-self:center">Точно удалить?</span><button class="btn warm" type="button" id="del-yes">Да</button><button class="btn ghost" type="button" id="del-no">Нет</button>';
+    pop.querySelector('#del-no').onclick = () => showFlower(f);
+    pop.querySelector('#del-yes').onclick = async () => {
+      hidePop();
+      try { await api('/api/delete', {n: f.n}); state.flowers = state.flowers.filter(x => x.n !== f.n); if (focus && focus.n === f.n) focus = null; renderStation(); toast('Удалено'); }
+      catch(e){ toast('Не удалось удалить — нет связи'); }
+    };
+  };
+}
+function hidePop(){ $('#pop').hidden = true; }
+
+/* ---------- garden song ---------- */
+let songOrder = [];
+function toggleSong(){
+  if (songTimer){ stopSong(); return; }
+  songOrder = state.flowers.slice().sort((a, b) => a.n - b.n);
+  if (!songOrder.length) return;
+  audio(); setMusicLevel(.2); songIdx = -1; const b = $('#song'); if (b) b.textContent = '■ とめる';
+  $('#stand').classList.add('min'); const fold = $('#fold'); if (fold) fold.textContent = '開く ▴';
+  songTimer = setInterval(() => {
+    songIdx++;
+    if (songIdx >= songOrder.length){ stopSong(); return; }
+    const f = songOrder[songIdx]; playFlower(f);
+    camT = clamp(flowerPos(f).x - W*.5, 0, Math.max(0, worldW() - W));
+  }, 340);
+}
+function stopSong(){ setMusicLevel(.5); clearInterval(songTimer); songTimer = null; songIdx = -1; const b = $('#song'); if (b) b.textContent = '庭の歌を聴く'; camT = focusX(); }
+
+/* ---------- planting & saving ---------- */
+async function plant(name, word){
+  if (busy || !picked || !name) return;
+  busy = true;
+  const btn = $('#plant'); if (btn){ btn.disabled = true; btn.textContent = '…'; }
+  const c = tourCity();
+  try {
+    const r = await api('/api/plant', {s: picked, name, word, city: c[0], cityRo: c[1]});
+    const f = validFlowers([r.flower])[0]; if (!f) throw {code: 'upstream_error'};
+    // the magic can glides over the new spot and waters it; the flower grows under the drops
+    const now = performance.now();
+    state.flowers = state.flowers.filter(x => x.n !== f.n).concat([f]); born.set(f.n, now + 800);
+    focus = f; picked = null; camT = focusX();
+    can.pourUntil = now + 2600;
+    const st = $('#stand'); st.classList.add('min'); const fold = $('#fold'); if (fold) fold.textContent = '開く ▴';
+    renderNav();
+    setTimeout(() => { playFlower(f); toast('咲きました！'); }, 1000);
+    setTimeout(() => playFlower(f), 1420);
+    setTimeout(() => { if (focus && focus.n === f.n) go(stations.findIndex(s => s.id === 'memory'), true); }, 2900);
+  } catch(e){
+    toast(e && e.code === 'rate_limited' ? '少し待ってから、もう一度どうぞ。' : 'つながりませんでした。もう一度どうぞ。');
+    if (btn){ btn.disabled = false; btn.textContent = '植える'; }
+  }
+  busy = false;
+}
+async function refresh(){
+  try { const d = await api('/api/flowers'); state.flowers = validFlowers(d.flowers); return true; } catch(e){ return false; }
+}
+
+/* ---------- translator ---------- */
+const talk = {msgs: []};
+function openTalk(){ $('#talk').hidden = false; renderTalk(); audio(); setMusicLevel(.1); }
+$('#talk-close').onclick = () => { $('#talk').hidden = true; setMusicLevel(.5); };
+$('#talk-clear').onclick = () => { talk.msgs = []; renderTalk(); };
+$('#phrases').innerHTML = PHRASES.map((p, i) => '<button type="button" data-i="' + i + '">' + esc(p[1]) + '</button>').join('');
+$('#phrases').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PHRASES[+b.dataset.i]; const m = {from: 'host', ja: p[0], ru: p[1]}; talk.msgs.push(m); renderTalk(); say(p[0]); };
+function say(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+function renderTalk(){
+  const g = $('#g-msgs'), h = $('#h-msgs');
+  g.innerHTML = talk.msgs.length ? talk.msgs.map((m, i) => m.from === 'host'
+      ? '<div class="msg big' + (m.wait ? ' wait' : '') + '">' + esc(m.wait ? '…' : m.ja) + (m.wait ? '' : '<br><button class="say" type="button" data-i="' + i + '">🔈 読む</button>') + '</div>'
+      : '<div class="msg own">' + esc(m.ja) + '</div>').join('')
+    : '<p class="hint">コンスタンティンの言葉が、ここに日本語で出ます。下の欄に日本語で書くと、彼にはロシア語で届きます。</p>';
+  h.innerHTML = talk.msgs.length ? talk.msgs.map(m => m.from === 'guest'
+      ? '<div class="msg big' + (m.wait ? ' wait' : '') + '">' + esc(m.wait ? 'перевожу…' : m.ru) + '<small>' + esc(m.ja) + '</small></div>'
+      : '<div class="msg own">' + esc(m.ru) + (m.wait ? '' : '<small>' + esc(m.ja) + '</small>') + '</div>').join('')
+    : '<p class="hint">Пиши по-русски или по-немецки — собеседник увидит по-японски наверху. Фразы ниже работают и без интернета.</p>';
+  g.querySelectorAll('.say').forEach(b => b.onclick = () => say(talk.msgs[+b.dataset.i].ja));
+  g.scrollTop = g.scrollHeight; h.scrollTop = h.scrollHeight;
+}
+async function translate(text, from){
+  const ctx = talk.msgs.filter(m => !m.wait).slice(-6).map(m => (m.from === 'guest' ? 'Японец: ' + m.ja : 'Константин: ' + m.ru));
+  const r = await api('/api/translate', {text, from, ctx});
+  return {ja: String(r && r.ja || ''), ru: String(r && r.ru || '')};
+}
+async function send(from, input){
+  const text = cleanText(input.value, 300); if (!text) return;
+  input.value = '';
+  const m = from === 'guest' ? {from, ja: text, ru: '', wait: true} : {from, ja: '', ru: text, wait: true};
+  talk.msgs.push(m); renderTalk();
+  try {
+    const r = await translate(text, from);
+    if (from === 'guest') m.ru = r.ru || '—'; else { m.ja = r.ja || '—'; if (r.ru) m.ru = r.ru; }
+    m.wait = false; renderTalk(); if (from === 'host' && m.ja !== '—') say(m.ja);
+  } catch(e){
+    m.wait = false;
+    const code = e && e.code;
+    const ru = code === 'not_granted' ? '(перевод только по твоей секретной ссылке)' : code === 'rate_limited' ? '(слишком часто, подожди минуту)' : '(нет связи, попробуй ещё раз)';
+    if (from === 'guest') m.ru = ru; else m.ja = 'ごめんなさい、翻訳できませんでした。';
+    if (from === 'host') m.ru = text + ' ' + ru;
+    renderTalk();
+  }
+}
+$('#g-form').onsubmit = e => { e.preventDefault(); send('guest', $('#g-in')); };
+$('#h-form').onsubmit = e => { e.preventDefault(); send('host', $('#h-in')); };
+
+/* ---------- owner settings ---------- */
+function openSheet(){
+  const sh = $('#sheet');
+  const auto = store.get('garden-city') || '';
+  sh.innerHTML = '<h3>Для Кости</h3>' +
+    '<div class="field"><label for="city-sel">Город для новых цветов</label><select id="city-sel"><option value="">По плану поездки (сейчас: ' + esc(tourCityAuto()[0]) + ')</option>' + CITIES.map(c => '<option value="' + c[1] + '"' + (auto === c[1] ? ' selected' : '') + '>' + c[0] + ' · ' + c[1] + '</option>').join('') + '</select></div>' +
+    '<p style="font-size:14px">Цветов в саду: <b>' + state.flowers.length + '</b>.</p>' +
+    '<ul><li>В начале сад сам предлагает гостю: пройти с тобой или снять QR и продолжить у себя. «次の方へ» в конце снова показывает это приветствие.</li><li>Удалить цветок: нажми на него в саду → «Удалить цветок».</li><li>Режим хозяина живёт только на этом телефоне. На другом телефоне открой свою секретную ссылку ещё раз.</li></ul>' +
+    '<div class="row"><button class="btn ghost" id="sheet-close" type="button">Закрыть</button><button class="btn ghost" id="sheet-out" type="button">Выйти из режима хозяина</button></div>';
+  sh.hidden = false;
+  sh.querySelector('#city-sel').onchange = e => { store.set('garden-city', e.target.value); if (sid() === 'plant') renderStation(); };
+  sh.querySelector('#sheet-close').onclick = () => { sh.hidden = true; };
+  sh.querySelector('#sheet-out').onclick = () => { store.set('garden-key', ''); location.reload(); };
+}
+function tourCityAuto(){ const o = store.get('garden-city'); store.set('garden-city', ''); const c = tourCity(); if (o) store.set('garden-city', o); return c; }
+$('#gear').onclick = openSheet;
+$('#music').onclick = toggleMusic;
+
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(msg){ if (!msg) return; const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- boot ---------- */
+/* ---------- greeting on Konstantin's phone: walk together, or continue on your own phone ---------- */
+let introQR = false;
+function showIntro(){
+  $('#intro').hidden = false;
+  if (!introQR && window.QRCode){ try { new QRCode($('#intro-qr'), {text: PAGE_URL + '#home', width: 240, height: 240, colorDark: '#1E2740', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M}); introQR = true; } catch(e){} }
+}
+$('#intro-go').onclick = () => { $('#intro').hidden = true; startMusic(); };
+function applyArrival(){
+  const m = location.hash.slice(1).match(/^f(\d+)$/);
+  const target = m && state.flowers.find(f => f.n === +m[1]);
+  if (target){ focus = target; cur = stations.findIndex(s => s.id === 'memory'); }
+}
+async function boot(){
+  // the greeting is the first thing anyone sees, unless they came by QR (#home) or to their own flower (#f12)
+  if (location.hash) $('#intro').hidden = true; else showIntro();
+  if (location.hash === '#home') toast('ようこそ！ゆっくり歩いてください。');
+  resize(); renderStation(); requestAnimationFrame(frame);
+  const [ok, own] = await Promise.all([refresh(), ownerKey ? api('/api/owner', {}).then(r => !!r.owner).catch(() => false) : Promise.resolve(false)]);
+  if (own){ isOwner = true; stations = STATIONS.slice(); $('#gear').hidden = false; }
+  else if (ownerKey && ok) store.set('garden-key', '');
+  applyArrival(); camT = focusX(); camX = camT; renderStation();
+  if (!ok) toast('つながりません。少し待ってください。');
+  if (own) toast('Режим хозяина');
+}
+window.addEventListener('resize', () => { resize(); });
+window.addEventListener('hashchange', () => { applyArrival(); camT = focusX(); renderStation(); });
+boot();
+};
+if (document.body) __garden(); else document.addEventListener("DOMContentLoaded", __garden);
+</script>
+</body></html>
