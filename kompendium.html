@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141A33">
+<link rel="icon" href="data:,">
+<title>Lehrplan · Klavierschule Konstantin Lukinov</title>
+<meta name="description" content="Lerne Klavier. Lerne üben. Der Lehrplan der Klavierschule: 8 Grade, je 12 Termine – mit Video, Live-Stunde, Übe-Werkzeug und Rückmeldung.">
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;min-height:100%;background:#141A33}
+  body{background:radial-gradient(ellipse at 50% -10%,#3a3466 0%,#1d2246 45%,#141A33 100%) fixed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .top{max-width:940px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .top a{color:#FBF1D8;text-decoration:none;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:rgba(251,241,216,.08);border:1.5px solid rgba(251,241,216,.35);padding:8px 12px;border-radius:18px}
+  .top .who{color:#C9C1EF;font:italic 14px/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .paper{max-width:940px;margin:6px auto 40px;box-sizing:border-box;padding:20px 20px 16px;background:#EFE3C9;border:2px solid #2A1C13;border-radius:16px 18px 15px 17px;
+    box-shadow:5px 7px 0 rgba(0,0,0,.35)}
+  @media (max-width:620px){.paper{margin:4px 8px 30px;padding:14px 12px 12px}}
+  .foot{max-width:940px;margin:-26px auto 30px;padding:0 16px;color:#8f88b8;font:italic 12.5px/1.4 "Iowan Old Style",Palatino,Georgia,serif;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><a href="schule.html?st=lehrplan">← Klavierschule (3D)</a><span class="who">Konstantin Lukinov · Klavierlehrer</span></div>
+<div class="paper" id="k"></div>
+<div class="foot">Entwurf · Dezember 2026 · Videos und Noten folgen. Übekarten werden nur auf deinem Gerät gespeichert.</div>
+<script type="module">
+import { mountKompendium } from './kompendium.js';
+// deep links: #g3 (grade), #g3t5 (Termin), #werkzeug, #ablauf
+const parse = () => { const h = location.hash; let m;
+  if ((m = h.match(/^#g(\d)t(\d{1,2})$/))) return { v: 'termin', g: +m[1], t: +m[2] };
+  if ((m = h.match(/^#g(\d)$/))) return { v: 'grade', g: +m[1] };
+  if (h === '#werkzeug') return { v: 'tools' }; if (h === '#ablauf') return { v: 'about' }; return { v: 'map' }; };
+const hashOf = (v) => v.v === 'termin' ? `#g${v.g}t${v.t}` : v.v === 'grade' ? `#g${v.g}` : v.v === 'tools' ? '#werkzeug' : v.v === 'about' ? '#ablauf' : '';
+const k = mountKompendium(document.getElementById('k'), { view: parse(), scroller: window,
+  onNav: (v) => history.replaceState(null, '', location.pathname + location.search + hashOf(v)) });
+addEventListener('hashchange', () => k.go(parse()));
+</script>
+</body>
+</html>

@@ -79,6 +79,8 @@
   #more{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(20,14,30,.55);padding:14px;box-sizing:border-box}
   #more.on{display:flex}
   #more .box{position:relative;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;padding:18px 18px 14px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+  #more .box.wide{max-width:900px;max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
+  @media (max-width:560px){#more{padding:6px}#more .box.wide{padding:14px 11px 12px;max-height:96dvh}}
   #more h3{font:700 22px/1.2 var(--serif);margin:0 34px 10px 0}
   #more p{font:15px/1.5 var(--sans);margin:0 0 10px;color:var(--ink)}
   #more .vid{position:relative;padding-top:56.25%;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#000;margin-bottom:8px}
@@ -120,6 +122,7 @@ var a=null;function u(){if(a)return;a=new Audio('data:audio/wav;base64,UklGRmQGA
 <div id="proto">Prototyp</div>
 <script type="module">
 import * as THREE from './three.module.min.js';
+import { GRADES, TOOLS, PHASES, phaseOf, SLOGAN, mountKompendium } from './kompendium.js';
 if (!(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })()) location.replace('schule-2d.html');
 THREE.ColorManagement.enabled = false;
 
@@ -585,13 +588,17 @@ const HALL_R = 24, HALL_N = 16, WALL_H = 7.5, ROOF_H = 10.8, DOOR_W = 1.7; // th
 const RING = 16;
 const STATION_ANG_DEG = [-38, -90, -142, 142, 90, 38]; // old ring, only for the (hidden) floor decal
 // 26.10.2026: public rooms stand OUTSIDE along the lantern road, paid rooms inside the glass hall
-const ROAD_Z0 = 4, ROAD_Z1 = 46;                     // door … road start
+const ROAD_Z0 = 4, ROAD_Z1 = 54;                     // door … road start (02.12.2026: +8 m for the Lehrplan)
 const INSIDE_ANG = [-70, 180, 70].map((d) => d / 180 * Math.PI);
 const PLACES = [
   { x: -7, z: 34 }, { x: 7, z: 26 }, { x: -7, z: 18 }, { x: 6.5, z: 10.5 },   // 1-4 outside
   ...INSIDE_ANG.map((a) => ({ x: Math.sin(a) * RING, z: -20 + Math.cos(a) * RING, inside: true })),
 ];
 PLACES[5] = { x: 4, z: -36.5, inside: true }; // the class, behind the wooden partition (Kostya's sketch 26.10)
+PLACES[7] = { x: 7.4, z: 42 }; // 02.12.2026: the Lehrplan (Kompendium), the first stand right after the gate
+// order of the tour (»Weiter«): Lehrplan → Infotisch → Musik → Gedanken → Anmeldung · inside: Videothek → Klasse → Teestube
+const TOUR = [7, 0, 1, 2, 3, 4, 5, 6], TOUR_OUT = 5;
+const NUM = (i) => TOUR.indexOf(i) + 1; // the number shown on badges and the card
 
 const MOON_DIR = V3(-0.42, 0.36, -0.83).normalize();
 SH.uFogColor.value = col('#2C2B57');
@@ -918,7 +925,7 @@ function updateCenterpiece(T) { if (centerpiece.update) centerpiece.update(T); }
   const c = paperCanvas(256, 2048, (g, w, h) => { stripes(g, w, h, PAL.stripeCream, PAL.stripeYellow, 40, -0.52, 6); }, { seed: 12, vignette: 0.2 });
   const lane = mesh(new THREE.PlaneGeometry(2.4, L), inkMat({ map: tex(c, { aniso: 8 }), color: '#C8C2DA', flat: 1, hatch: 0 }), scene, [0, 0.026, zc], [-Math.PI / 2, 0, 0]); lane.renderOrder = 2;
   for (const x of [-1.2, 1.2]) new Line(4, { pts: wobble([V3(x, 0.04, ROAD_Z1 + 0.5), V3(x, 0.04, ROAD_Z0 - 0.5)], 0.02, x > 0 ? 7 : 8), width: 0.04, parent: scene });
-  for (const z of [7, 14, 22, 30, 38, 43]) { lantern(-1.95, z); lantern(1.55, z); } // between the rooms, never in the line of sight
+  for (const z of [7, 14, 22, 30, 38, 46, 52]) { lantern(-1.95, z); lantern(1.55, z); } // between the rooms, never in the line of sight
   // side paths from the road to each outside room
   PLACES.forEach((q) => { if (q.inside) return; const s = Math.sign(q.x), w = Math.abs(q.x) - 3.4; if (w <= 0.2) return;
     const m = mesh(new THREE.PlaneGeometry(w, 1.6), inkMat({ map: tex(c), color: '#C8C2DA', flat: 1, hatch: 0 }), scene, [s * (1.2 + w / 2), 0.024, q.z + 0.6], [-Math.PI / 2, 0, 0]); m.renderOrder = 2; });
@@ -1238,8 +1245,8 @@ const woodMat = inkMat({ color: PAL.wood, border: 1.2 });
 const woodDark = inkMat({ color: '#7A5234', border: 1.2 });
 const brass = inkMat({ color: PAL.ochre });
 const inkSolid = inkMat({ color: PAL.ink, flat: 1, hatch: 0 });
-const SND = { prox: [0, 0, 0, 0, 0, 0, 0] };
-const BADGE = [PAL.sun, PAL.duskRose, PAL.orange, '#E8C07A', '#9AA6E8', PAL.waterLight, '#7FE6CC'];
+const SND = { prox: [0, 0, 0, 0, 0, 0, 0, 0] };
+const BADGE = [PAL.sun, PAL.duskRose, PAL.orange, '#E8C07A', '#9AA6E8', PAL.waterLight, '#7FE6CC', '#C8C1EF'];
 
 function makeStation(i, def) {
   const q = PLACES[i], P = V3(q.x, 0, q.z);
@@ -1278,14 +1285,14 @@ function inlayCanvas(w, h, seed, base = PAL.paper, draw = null) {
   return c;
 }
 // the paper board behind the table: badge, title, 1-2 simple lines, tiny formula
-function board(st, lines, pos = [0, 0, -1.55], w = 3.4) {
+function board(st, lines, pos = [0, 0, -1.55], w = 3.4, base = 1.25) {
   const W = 1400, H = 600;
   const c = paperCanvas(W, H, PAL.paper, { seed: 40 + st.i, vignette: 0.35 });
   const g = c.getContext('2d');
   inkRect(g, 26, 26, W - 52, H - 52, 5, PAL.ink, st.i * 4);
   rulerArc(g, W - 150, H - 46, 100, -Math.PI, 0, 18, PAL.annBlue, 2.5, 3);
   g.fillStyle = BADGE[st.i]; g.beginPath(); g.arc(120, 140, 58, 0, TAU); g.fill(); inkCircle(g, 120, 140, 58, 5, PAL.ink, st.i + 5);
-  g.fillStyle = PAL.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 66px ${SERIF}`; g.fillText(String(st.i + 1), 120, 145);
+  g.fillStyle = PAL.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 66px ${SERIF}`; g.fillText(String(NUM(st.i)), 120, 145);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.font = `700 64px ${SERIF}`;
   const tl = wrapText(g, lines.title, W - 290); tl.forEach((l, k) => g.fillText(l, 210, 130 + k * 68));
@@ -1296,9 +1303,9 @@ function board(st, lines, pos = [0, 0, -1.55], w = 3.4) {
   if (lines.deco) lines.deco(g, W, H);
   const grp = new THREE.Group(); grp.position.set(...pos); st.g.add(grp);
   const bh = w * H / W;
-  mesh(new THREE.PlaneGeometry(w, bh), inkMat({ map: tex(c, { aniso: 8 }), flat: 0.9, hatch: 0 }), grp, [0, 1.25 + bh / 2, 0.04], [-0.12, 0, 0]);
-  mesh(new THREE.BoxGeometry(w + 0.14, bh + 0.14, 0.06), woodMat, grp, [0, 1.25 + bh / 2, 0], [-0.12, 0, 0], 0.012);
-  for (const x of [-w / 2 + 0.25, w / 2 - 0.25]) mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), woodMat, grp, [x, 0.65, -0.05], null, 0.01);
+  mesh(new THREE.PlaneGeometry(w, bh), inkMat({ map: tex(c, { aniso: 8 }), flat: 0.9, hatch: 0 }), grp, [0, base + bh / 2, 0.04], [-0.12, 0, 0]);
+  mesh(new THREE.BoxGeometry(w + 0.14, bh + 0.14, 0.06), woodMat, grp, [0, base + bh / 2, 0], [-0.12, 0, 0], 0.012);
+  for (const x of [-w / 2 + 0.25, w / 2 - 0.25]) mesh(new THREE.BoxGeometry(0.1, base + 0.05, 0.1), woodMat, grp, [x, (base + 0.05) / 2, -0.05], null, 0.01);
   st.rects.push([pos[0] - w / 2 - 0.1, pos[0] + w / 2 + 0.1, pos[2] - 0.3, pos[2] + 0.3]);
   return grp;
 }
@@ -1387,7 +1394,22 @@ const PH = (s) => `<span class="ph">${s}</span>`;
 const YT = (id) => `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
 const P_ = (...ps) => ps.map(t => `<p>${t}</p>`).join('');
 function openMore(title, html) { $('morebody').innerHTML = `<h3>${title}</h3>` + html; $('more').classList.add('on'); if (/iframe/.test(html) && typeof bgm !== 'undefined') bgm.pause(); }
-function closeMore() { $('more').classList.remove('on'); $('morebody').innerHTML = ''; }
+function closeMore() { $('more').classList.remove('on'); $('morebox').classList.remove('wide'); $('morebody').innerHTML = ''; }
+// the Lehrplan sheet (kompendium.js) over the 3D view: overview, grades, Termine, toolbox
+function openKomp(view = { v: 'map' }) {
+  $('morebody').innerHTML = ''; $('morebox').classList.add('wide'); $('more').classList.add('on');
+  if ((view.v === 'grade' || view.v === 'termin') && stations[7] && stations[7].pick) stations[7].pick(view.g, false);
+  mountKompendium($('morebody'), { view, scroller: $('morebox'),
+    sound: (kind, g, t) => { if (kind === 'grade') gradeChord(g); else play(GRADE_ROOT[g - 1] + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][t - 1], 0.5); },
+    onNav: (v) => { if ((v.v === 'grade' || v.v === 'termin') && stations[7]) stations[7].pick(v.g, false); } });
+  const foot = document.createElement('p'); foot.className = 'kp-note';
+  foot.style.cssText = 'font:italic 12.5px/1.4 var(--serif);color:var(--inkFaint);margin:10px 0 0';
+  foot.innerHTML = 'Auch als eigene Seite zum Teilen: <a href="kompendium.html" target="_blank" rel="noopener">Lehrplan ↗</a>';
+  $('morebody').appendChild(foot);
+}
+// a grade sounds as a chord on its own root: the staircase climbs from C upwards
+const GRADE_ROOT = [60, 62, 64, 65, 67, 69, 71, 72];
+function gradeChord(g) { const r = GRADE_ROOT[g - 1]; playSeq([r, r + 4, r + 7, r + 12], 0.09, 0.55); }
 const TXT = {
   lehrer: P_('Aus meiner langjährigen Unterrichtserfahrung schöpfe ich einen kreativen, einfühlsamen und verständlichen Ansatz, um Ihnen die Kunst des Klavierspielens zu vermitteln.',
     'Seit meiner frühen Kindheit stecke ich voll in der Musik und unterrichte seit 2017 Klavier. In diesen Jahren habe ich Menschen aller Altersgruppen und Begabungen die Kunst des Klavierspielens vermittelt. Neben Grundlagen wie Notenlesen, Handhaltung und Rhythmusgefühl fördere ich praktische Aspekte wie Musikalität, Interesse für Kunst, Körperbewusstsein und Selbstvertrauen.',
@@ -1473,13 +1495,14 @@ function posterBoard(st, img, pos, w, h, rotY = 0) {
 // the info book: pages from konstantinlukinov.com, tap to turn, »lesen« for the full text
 const BOOK = [
   { t: 'Klavierunterricht', k: 'lehrer', lead: 'Kreativ, einfühlsam, verständlich – für alle Altersgruppen. Ich unterrichte seit 2017: Notenlesen, Handhaltung, Rhythmus, dazu Musikalität, Körperbewusstsein und Selbstvertrauen.' },
-  { t: 'So läuft es', k: 'ablauf', lead: 'Live-Stunde per Video, 30 Minuten. Dazu Video-Lektionen zum Üben zu Hause. Wer sich anmeldet, kommt ins Klassenzimmer im Haus.' },
+  { t: 'So läuft es', k: 'ablauf', lead: 'Lerne Klavier. Lerne üben. Jeder Termin: Video, Live-Stunde (30 Minuten), eine Woche Üben mit einem Übe-Werkzeug, kurze Aufnahme, Rückmeldung. Den ganzen Lehrplan zeigt der erste Stand hinter dem Tor.' },
   { t: 'Pianist', k: 'pianist', lead: 'Preisträger beim Münchner Klavierpodium und beim Deutschen Musikwettbewerb. Konzerte in Paris, Moskau, Wien, Rom, Prag, Berlin, München und anderswo.' },
   { t: 'Komponist', k: 'komponist', lead: 'Die Harmonie der Klassik und die Energie von Rockbands. Ein neues Soloalbum entsteht: sechs Stücke, von Lasting Dream bis Up.' },
 ];
-TXT.ablauf = P_('Der Unterricht läuft live per Video: 30 Minuten mit mir. Dazu nehme ich Video-Lektionen für dich auf, mit denen du zu Hause üben kannst.',
-  'Wer sich anmeldet, bekommt Zugang zum Klassenzimmer im Haus: Video-Lektionen, Noten und die Klavierklasse. Die Anmeldung liegt am Ende des Weges, direkt vor der Tür.',
-  'Angebote und Preise: folgen. Eine Probestunde kannst du jederzeit anfragen.');
+TXT.ablauf = P_('<b>Lerne Klavier. Lerne üben.</b> Das größte Problem im Klavierunterricht ist unsichtbar: Zu Hause weiß man oft nicht, <i>wie</i> man übt – und spielt das Stück einfach immer wieder durch. Darum lernst du bei mir beides: das Klavierspielen und das Üben.',
+  'Der Weg hat acht Grade mit je zwölf Terminen. Jeder Termin läuft gleich: <b>1</b> ein kurzes Video zur Vorbereitung · <b>2</b> die Live-Stunde per Video, 30 Minuten mit mir · <b>3</b> eine Woche Üben nach Plan, mit einem Übe-Werkzeug · <b>4</b> du zeigst mir deine Übekarte und eine kurze Aufnahme · <b>5</b> ich höre zu, schreibe zurück und gebe den nächsten Termin frei.',
+  'Den ganzen Lehrplan siehst du am ersten Stand hinter dem Tor – oder als <a href="kompendium.html" target="_blank" rel="noopener">eigene Seite ↗</a>.',
+  'Wer sich anmeldet, bekommt Zugang zum Klassenzimmer im Haus: Video-Lektionen, Noten und die Klavierklasse. Die Anmeldung liegt am Ende des Weges, direkt vor der Tür. Angebote und Preise: folgen. Eine Probestunde kannst du jederzeit anfragen.');
 makeStation(0, {
   title: 'Infotisch',
   text: 'Hier draußen ist alles frei zugänglich. Blättere im Buch: mein Unterricht, wie er abläuft, ich als Pianist und als Komponist. Tipp aufs Buch zum Umblättern.',
@@ -1545,8 +1568,8 @@ makeStation(0, {
 // ===========================================================================
 makeStation(3, {
   title: 'Anmeldung',
-  text: 'Der letzte Tisch vor der Tür. Hier trägst du dich ein – für ein Unterrichtspaket oder für den Zugang zu den Materialien drinnen im Haus. Angebote und Preise folgen.',
-  short: 'Hier trägst du dich ein: Unterricht oder Zugang zu den Materialien drinnen.',
+  text: 'Der letzte Tisch vor der Tür. Hier trägst du dich ein – für eine Probestunde oder gleich für einen Grad: zwölf Termine mit Video, Live-Stunde, Übekarte und Rückmeldung. Angebote und Preise folgen.',
+  short: 'Hier trägst du dich ein: Probestunde oder ein Grad mit zwölf Terminen.',
   formula: 'Angebote und Preise: folgen',
   view: { pos: [0, 2.2, 6.4], look: [0, 1.2, -0.2], mk: 1.08 },
   build(st) {
@@ -1588,7 +1611,7 @@ makeStation(3, {
   },
   update(st, dt) { st.glow = Math.max(0, st.glow - dt * 1.2); st.penGlow.material.opacity = st.glow * 0.9; st.notesFx(T, SND.prox[3] * 0.5); },
   controls(box) {
-    box.innerHTML = `<button class="btn on" data-a="sign">✒ eintragen</button><div class="note">Unterrichtspaket · Zugang zu Video-Lektionen und Noten · Preise: ${PH('folgen')}</div>`;
+    box.innerHTML = `<button class="btn on" data-a="sign">✒ eintragen</button><div class="note">Probestunde · ein Grad = 12 Termine · Zugang zu Video-Lektionen und Noten · Preise: ${PH('folgen')}</div>`;
     box.querySelector('[data-a=sign]').addEventListener('click', () => stations[3].sign());
   },
 });
@@ -1610,7 +1633,7 @@ makeStation(4, {
     { // a big screen with the video lessons
       const c = paperCanvas(960, 560, '#1E2433', { seed: 33, vignette: 0.3, warmDark: false }), g = c.getContext('2d');
       inkRect(g, 16, 16, 928, 528, 5, '#C9C1EF', 3); g.fillStyle = '#FBF1D8'; g.textAlign = 'center'; g.font = `700 60px ${SERIF}`; g.fillText('Video-Lektionen', 480, 110);
-      for (let k = 0; k < 3; k++) { const x = 60 + k * 290; g.fillStyle = ['#3C8783', '#953B60', '#C38F2E'][k]; g.fillRect(x, 170, 260, 170); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(x + 112, 222); g.lineTo(x + 158, 255); g.lineTo(x + 112, 288); g.fill(); g.fillStyle = '#FBF1D8'; g.font = `500 30px ${SANS}`; g.fillText(['Fünf Finger', 'Haltung', 'Erstes Stück'][k], x + 130, 385); }
+      for (let k = 0; k < 3; k++) { const x = 60 + k * 290; g.fillStyle = ['#3C8783', '#953B60', '#C38F2E'][k]; g.fillRect(x, 170, 260, 170); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.moveTo(x + 112, 222); g.lineTo(x + 158, 255); g.lineTo(x + 112, 288); g.fill(); g.fillStyle = '#FBF1D8'; g.font = `500 30px ${SANS}`; g.fillText(['Sitzen, Klang', 'Fünf Finger', 'Erste Melodie'][k], x + 130, 385); }
       g.fillStyle = '#C9C1EF'; g.font = `italic 32px ${SERIF}`; g.fillText('nur für Schüler*innen · ein Beispiel folgt', 480, 480);
       const scr = new THREE.Group(); scr.position.set(1.7, 0, -1.0); scr.rotation.y = -0.55; G.add(scr);
       mesh(new THREE.PlaneGeometry(2.1, 1.22), inkMat({ map: tex(c, { aniso: 8 }), flat: 1, hatch: 0, emit: 0.5 }), scr, [0, 1.95, 0.05]);
@@ -1776,7 +1799,7 @@ makeStation(5, {
     for (const i of [0, 1, 3, 4, 5]) mesh(new THREE.BoxGeometry(kw * 0.55, 0.14, 0.8), blackMat, G, [x0 + i * kw + kw / 2, 0.28, kz - 0.3]);
     const lc = mkCanvas(1024, 96), lg = lc.getContext('2d'); lg.fillStyle = PAL.ink; lg.font = `700 54px ${SANS}`; lg.textAlign = 'center'; lg.textBaseline = 'middle'; KEYNAME.forEach((n, i) => lg.fillText(n, (i + 0.5) * 128, 50));
     const lm = mesh(new THREE.PlaneGeometry(kw * 8, kw * 8 * 96 / 1024), new THREE.MeshBasicMaterial({ map: tex(lc), transparent: true, depthWrite: false }), G, [0.6, 0.23, kz + 0.5], [-Math.PI / 2, 0, 0]); lm.renderOrder = 4;
-    board(st, { title: 'Live-Unterricht', body: 'Wir spielen zusammen per Video, 30 Minuten. Was wir üben, findest du danach als Video-Lektion in der Videothek.', formula: '30 Minuten · 33 €' }, [1.6, 0, -1.7], 2.4);
+    board(st, { title: 'Live-Unterricht', body: 'Per Video, 30 Minuten: Rückblick, Kontrolle, neues Ziel, gemeinsam üben, Übeplan für die Woche.', formula: '30 Minuten · 33 €' }, [1.6, 0, -1.7], 2.4);
     stationLantern(st, 2.9, 1.4);
     st.want = 0;
     st.notesFx = riseNotes(st, [-1.6, 2.0, -2.2], 4, 1);
@@ -1853,6 +1876,169 @@ makeStation(6, {
   },
   controls(box) {
     box.innerHTML = `<div class="note"><b>Katia & Marielle Labèque</b> · Klavierduo · weitere Empfehlungen: ${PH('folgen')}</div>`;
+  },
+});
+
+// ===========================================================================
+// 2. LEHRPLAN (outside, 02.12.2026) — the Kompendium as one stand: a staircase
+// of eight grades, each step carrying its twelve Termine as small keys; at the
+// top a little grand piano (the own concert). Tap a step: the grade lights up,
+// the plaque shows it, the card offers the whole Lehrplan (kompendium.js).
+// ===========================================================================
+makeStation(7, {
+  title: 'Lehrplan',
+  text: `${SLOGAN} Acht Grade, jeder mit zwölf Terminen – eine Treppe vom ersten Ton bis zum eigenen Konzert. Jeder Termin: ein Video, eine Stunde mit mir, eine Woche Üben mit einem Übe-Werkzeug, eine kurze Aufnahme, meine Rückmeldung. Tipp auf eine Stufe.`,
+  short: `${SLOGAN} 8 Grade × 12 Termine. Tipp auf eine Stufe.`,
+  formula: 'Video · Stunde · Üben · Zeigen · Rückmeldung',
+  view: { pos: [0, 2.55, 6.6], look: [0, 1.5, -1.1], mk: 1.1 },
+  build(st) {
+    const G = st.g;
+    platform(st, 4.4, PAL.stripeCream, '#E4DDF2', 0.4);
+    doorway(st, 'Lehrplan', '#C8C1EF');
+    // the staircase: 8 steps, each a grade in its own colour, rising away from the road
+    const W = 3.3, D = 0.4, RISE = 0.17, Z0 = 1.2;
+    st.steps = []; st.keys = [];
+    const keyGeo = new THREE.BoxGeometry(0.2, 0.06, 0.24);
+    GRADES.forEach((gr, k) => {
+      const h = (k + 1) * RISE, z = Z0 - k * D - D / 2;
+      const step = mesh(new THREE.BoxGeometry(W, h, D), inkMat({ color: gr.c, border: 0.9 }), G, [0, h / 2, z], null, 0.012);
+      // the riser carries the grade's name
+      const lc = mkCanvas(1024, 64), lg = lc.getContext('2d');
+      lg.fillStyle = 'rgba(42,28,19,.88)'; lg.font = `700 40px ${SERIF}`; lg.textBaseline = 'middle'; lg.textAlign = 'left';
+      lg.fillText(`${gr.n}`, 24, 34); lg.font = `600 30px ${SANS}`; lg.fillText(gr.name.toUpperCase(), 76, 35);
+      const lab = mesh(new THREE.PlaneGeometry(W - 0.1, RISE * 0.92), new THREE.MeshBasicMaterial({ map: tex(lc), transparent: true, depthWrite: false }), G, [0, h - RISE / 2, z + D / 2 + 0.004]);
+      lab.renderOrder = 4;
+      st.steps.push({ m: step, k });
+      tappable(st, step, 0.42, () => (st.sel === k + 1 && T - st.selT > 0.6 ? openKomp({ v: 'grade', g: k + 1 }) : st.pick(k + 1, true)));
+      // twelve keys on the tread, in four groups of three (Einführung · Festigung · Transfer · Eigenes/Probe/Vorspiel)
+      for (let t = 0; t < 12; t++) {
+        const x = -1.48 + t * 0.235 + Math.floor(t / 3) * 0.085, ph = phaseOf(t + 1);
+        const mat = inkMat({ color: t === 11 ? '#F6D36B' : ph.c, emit: 0.05, border: 0.6 });
+        const key = mesh(keyGeo, mat, G, [x, h + 0.03, z + 0.02], null, 0.006);
+        st.keys.push({ m: key, mat, g: k + 1, t: t + 1, y: h + 0.03 });
+      }
+    });
+    // at the top: a small stage with a grand piano — the own concert after grade 8
+    const topH = 8 * RISE, LZ = Z0 - 8 * D, LD = 0.95;
+    mesh(new THREE.BoxGeometry(W, topH, LD), inkMat({ color: '#4A3A5E', border: 0.9 }), G, [0, topH / 2, LZ - LD / 2], null, 0.012);
+    mesh(new THREE.BoxGeometry(W + 0.02, 0.04, 0.05), brass, G, [0, topH + 0.01, LZ - 0.02]);
+    st.rects.push([-W / 2 - 0.05, W / 2 + 0.05, LZ - LD - 0.05, Z0 + 0.05]);
+    st.piano = grandPiano(G, [0.55, topH, LZ - 0.14], 0.3, -0.35);
+    tappable(st, st.piano, 0.45, () => { playSeq([60, 64, 67, 72, 76, 79, 84], 0.11, 0.6); st.pick(8, true); });
+    const topZ = LZ - 0.5;
+    st.star = glowSprite('#FFD978', 1.1, G, [0.4, topH + 0.85, topZ], 0.35);
+    // behind the stage: the Kompendium itself — a shelf with eight thick volumes, one per grade, and the slogan on top
+    const BK = new THREE.Group(); BK.position.set(0, 0, LZ - LD - 0.32); G.add(BK);
+    for (const x of [-1.62, 1.62]) mesh(new THREE.BoxGeometry(0.1, 2.95, 0.1), woodMat, BK, [x, 1.475, 0], null, 0.01);
+    mesh(new THREE.BoxGeometry(3.42, 0.08, 0.44), woodMat, BK, [0, 1.86, 0], null, 0.012);
+    mesh(new THREE.BoxGeometry(3.3, 0.6, 0.04), woodDark, BK, [0, 2.2, -0.2]);
+    GRADES.forEach((gr, k) => {
+      const bh = 0.5 + ((k * 5) % 3) * 0.035, bw = 0.33, x = -1.4 + k * 0.4;
+      const sc = paperCanvas(160, 256, gr.c, { seed: 200 + k, vignette: 0.25 }), sg = sc.getContext('2d');
+      sg.fillStyle = 'rgba(42,28,19,.85)'; sg.fillRect(0, 26, 160, 8); sg.fillRect(0, 222, 160, 8);
+      sg.fillStyle = PAL.ink; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.font = `700 96px ${SERIF}`; sg.fillText(String(gr.n), 80, 112);
+      sg.font = `600 19px ${SANS}`; wrapText(sg, gr.name.toUpperCase(), 140).slice(0, 2).forEach((l, j) => sg.fillText(l, 80, 176 + j * 22));
+      const book = new THREE.Group(); book.position.set(x, 1.9, 0.02); book.rotation.z = k === 7 ? -0.08 : 0; BK.add(book);
+      mesh(new THREE.BoxGeometry(bw, bh, 0.36), inkMat({ color: gr.c, border: 0.8 }), book, [0, bh / 2, 0], null, 0.008);
+      mesh(new THREE.PlaneGeometry(bw - 0.02, bh - 0.02), inkMat({ map: tex(sc), flat: 1, hatch: 0 }), book, [0, bh / 2, 0.182]);
+      tappable(st, book, 0.26, () => { st.pick(k + 1, true); openKomp({ v: 'grade', g: k + 1 }); });
+    });
+    { // the slogan on a painted plate above the volumes
+      const W2 = 1400, H2 = 220, c = paperCanvas(W2, H2, '#1B2350', { seed: 205, vignette: 0.35, warmDark: false }), g = c.getContext('2d');
+      inkRect(g, 12, 12, W2 - 24, H2 - 24, 5, PAL.sun, 9); g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#FBF1D8'; g.font = `700 92px ${SERIF}`; g.fillText(SLOGAN, W2 / 2, 102);
+      g.fillStyle = '#C9C1EF'; g.font = `italic 40px ${SERIF}`; g.fillText('8 Grade · je 12 Termine · Kompendium der Klavierschule', W2 / 2, 172);
+      const plate = mesh(new THREE.PlaneGeometry(3.4, 3.4 * H2 / W2), inkMat({ map: tex(c, { aniso: 8 }), flat: 1, hatch: 0, emit: 0.3 }), BK, [0, 2.72, 0.06]);
+      mesh(new THREE.BoxGeometry(3.5, 3.4 * H2 / W2 + 0.1, 0.05), woodMat, BK, [0, 2.72, 0.02], null, 0.01);
+      tappable(st, plate, 0.6, () => openKomp({ v: 'map' }));
+    }
+    st.rects.push([-1.8, 1.8, LZ - LD - 0.6, LZ - LD - 0.05]);
+    // a plaque on a stand (left): the chosen grade, live
+    const PL = new THREE.Group(); PL.position.set(-2.75, 0, 0.35); PL.rotation.y = 0.55; G.add(PL);
+    mesh(new THREE.BoxGeometry(0.08, 1.2, 0.08), woodMat, PL, [0, 0.6, -0.04], null, 0.01);
+    mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.05, 14), woodDark, PL, [0, 0.025, -0.04]);
+    st.plq = plaque(PL, [0, 1.62, 0.02], [-0.18, 0, 0], 1.45, 1.0, 900);
+    tappable(st, st.plq.mesh, 0.75, () => openKomp(st.sel ? { v: 'grade', g: st.sel } : { v: 'map' }));
+    st.rects.push([-3.15, -2.35, 0.0, 0.7]);
+    // the learning cycle on a small round table (right): five steps around a circle
+    const cyc = paperCanvas(800, 800, '#FBF4E2', { seed: 97, vignette: 0.3 }), cg = cyc.getContext('2d');
+    const CY = [['Video', '#9CC2EA'], ['Stunde', '#F1BF4A'], ['Üben', '#A9C47F'], ['Zeigen', '#F0B27A'], ['Rückmeldung', '#C8A9E0']];
+    CY.forEach(([n, c], k) => {
+      const a0 = -Math.PI / 2 + k / 5 * TAU + 0.05, a1 = a0 + TAU / 5 - 0.1;
+      cg.fillStyle = c; cg.beginPath(); cg.moveTo(400, 400); cg.arc(400, 400, 330, a0, a1); cg.closePath(); cg.fill();
+      cg.strokeStyle = PAL.ink; cg.lineWidth = 6; cg.stroke();
+      const am = (a0 + a1) / 2; cg.save(); cg.translate(400 + Math.cos(am) * 215, 400 + Math.sin(am) * 215);
+      cg.fillStyle = PAL.ink; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.font = `700 ${n.length > 7 ? 44 : 54}px ${SERIF}`; cg.fillText(n, 0, -8);
+      cg.font = `700 40px ${SANS}`; cg.fillText(String(k + 1), 0, 42); cg.restore();
+    });
+    cg.fillStyle = '#FBF4E2'; cg.beginPath(); cg.arc(400, 400, 92, 0, TAU); cg.fill(); cg.strokeStyle = PAL.ink; cg.lineWidth = 6; cg.stroke();
+    cg.fillStyle = PAL.ink; cg.font = `700 120px ${SERIF}`; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.fillText('↻', 400, 408);
+    const CT = new THREE.Group(); CT.position.set(2.7, 0, 0.45); G.add(CT);
+    mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 40), woodMat, CT, [0, 0.8, 0], null, 0.01);
+    mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.78, 10), woodDark, CT, [0, 0.39, 0]);
+    mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.04, 18), woodDark, CT, [0, 0.02, 0]);
+    st.wheel = mesh(new THREE.CircleGeometry(0.56, 48), inkMat({ map: tex(cyc, { aniso: 8 }), flat: 1, hatch: 0 }), CT, [0, 0.835, 0], [-Math.PI / 2, 0, 0]);
+    st.wheel.renderOrder = 3;
+    tappable(st, st.wheel, 0.6, () => { playSeq([67, 69, 72, 74, 76], 0.16, 0.5); openKomp({ v: 'about' }); });
+    st.rects.push([2.05, 3.35, -0.2, 1.1]);
+    stationLantern(st, 3.3, -1.9);
+    st.notesFx = riseNotes(st, [0.95, topH + 0.5, topZ], 4, 0.8);
+    hitBox(st, 4.2, 3.6, 4.2, [0, 1.6, -0.6]);
+    // choosing a grade: the step glows, its keys light up one by one with a rising line
+    st.sel = 0; st.selT = -9;
+    st.drawPlaque = () => {
+      const n = st.sel, gr = GRADES[n - 1];
+      st.plq.draw('g' + n, (g, W2, H2) => {
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        if (!gr) {
+          g.fillStyle = PAL.ink; g.font = `700 72px ${SERIF}`; g.fillText('Lehrplan', 56, 120);
+          g.font = `400 40px ${SANS}`; g.fillStyle = PAL.inkSoft;
+          let y = 190; for (const l of wrapText(g, '8 Grade · je 12 Termine. Tipp auf eine Stufe der Treppe – oder hier auf die Tafel für den ganzen Lehrplan.', W2 - 110)) { g.fillText(l, 56, y); y += 52; }
+          PHASES.forEach((p, k) => { g.fillStyle = p.c; g.fillRect(56 + k * 128, H2 - 110, 110, 46); g.strokeStyle = PAL.ink; g.lineWidth = 3; g.strokeRect(56 + k * 128, H2 - 110, 110, 46); });
+          return;
+        }
+        g.fillStyle = gr.c; g.beginPath(); g.arc(110, 112, 62, 0, TAU); g.fill(); g.strokeStyle = PAL.ink; g.lineWidth = 6; g.stroke();
+        g.fillStyle = PAL.ink; g.textAlign = 'center'; g.font = `700 76px ${SERIF}`; g.fillText(String(n), 110, 138);
+        g.textAlign = 'left'; g.font = `italic 34px ${SERIF}`; g.fillStyle = PAL.inkFaint; g.fillText(`Grad ${n} von 8`, 200, 84);
+        g.fillStyle = PAL.ink; g.font = `700 ${gr.name.length > 22 ? 46 : 56}px ${SERIF}`; wrapText(g, gr.name, W2 - 240).slice(0, 2).forEach((l, k) => g.fillText(l, 200, 146 + k * 56));
+        g.font = `400 36px ${SANS}`; g.fillStyle = PAL.inkSoft;
+        let y = 268; for (const l of wrapText(g, 'Am Ende kannst du ' + gr.e + '.', W2 - 110).slice(0, 3)) { g.fillText(l, 56, y); y += 46; }
+        // the twelve Termine as a little strip
+        for (let t = 0; t < 12; t++) { const x = 56 + t * 64 + Math.floor(t / 3) * 14; g.fillStyle = t === 11 ? '#F6D36B' : phaseOf(t + 1).c; g.fillRect(x, H2 - 112, 54, 54); g.strokeStyle = PAL.ink; g.lineWidth = 3; g.strokeRect(x, H2 - 112, 54, 54);
+          g.fillStyle = PAL.ink; g.textAlign = 'center'; g.font = `700 28px ${SANS}`; g.fillText(t === 11 ? '★' : String(t + 1), x + 27, H2 - 74); g.textAlign = 'left'; }
+      });
+    };
+    st.pick = (n, loud) => {
+      st.sel = n; st.selT = T; st.drawPlaque();
+      if (loud) gradeChord(n);
+      if (st.syncChips) st.syncChips();
+    };
+    st.drawPlaque();
+  },
+  update(st, dt) {
+    const near = SND.prox[7];
+    for (const s of st.steps) s.m.material.uniforms.uEmit.value = st.sel === s.k + 1 ? 0.18 + 0.06 * Math.sin(T * 3) : 0;
+    for (const k of st.keys) {
+      let e = 0.04 + near * 0.06 * (0.5 + 0.5 * Math.sin(T * 1.4 + k.t * 0.5 + k.g));
+      let lift = 0;
+      if (st.sel === k.g) { const a = T - st.selT - k.t * 0.07; e = a > 0 ? 0.55 + 0.15 * Math.sin(T * 2.4 + k.t) : e; if (a > 0 && a < 0.3) lift = Math.sin(a / 0.3 * Math.PI) * 0.05; }
+      k.mat.uniforms.uEmit.value = e; k.m.position.y = k.y + lift;
+    }
+    st.star.material.opacity = 0.25 + 0.2 * Math.sin(T * 1.7) + (st.sel === 8 ? 0.35 : 0);
+    st.notesFx(T, near * (st.sel === 8 ? 1 : 0.35));
+  },
+  controls(box) {
+    const st = stations[7];
+    box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%">${GRADES.map((g) => `<button class="btn" data-g="${g.n}" title="${g.name}" style="padding:7px 0;width:34px;text-align:center;background-color:${g.c}">${g.n}</button>`).join('')}</div>
+      <button class="btn on" data-a="open">📖 Lehrplan öffnen</button><button class="btn" data-a="tools">🛠 Werkzeugkasten</button>
+      <div class="note" data-a="lbl">${Object.keys(TOOLS).length} Übe-Werkzeuge · ein Grad ≈ ein Vierteljahr · Videos und Noten: ${PH('folgen')}</div>`;
+    const lbl = box.querySelector('[data-a=lbl]');
+    st.syncChips = () => { box.querySelectorAll('[data-g]').forEach((b) => { b.style.outline = +b.dataset.g === st.sel ? '3px solid #2A1C13' : ''; b.style.transform = +b.dataset.g === st.sel ? 'translateY(-2px)' : ''; });
+      const gr = GRADES[st.sel - 1]; if (gr) lbl.innerHTML = `<b>Grad ${gr.n} · ${gr.name}</b> – ${gr.f}. Am Ende kannst du ${gr.e}.`; };
+    box.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.g; if (st.sel === n) openKomp({ v: 'grade', g: n }); else st.pick(n, true); }));
+    box.querySelector('[data-a=open]').addEventListener('click', () => openKomp(st.sel ? { v: 'grade', g: st.sel } : { v: 'map' }));
+    box.querySelector('[data-a=tools]').addEventListener('click', () => openKomp({ v: 'tools' }));
+    st.syncChips();
   },
 });
 
@@ -2242,11 +2428,11 @@ function setActive(i, open) {
   } else if (i < 0) {
     $('cnum').textContent = '♪'; $('cnum').style.background = '#9FE8D6';
     $('ctitle').textContent = 'Klavierschule';
-    $('ctext').textContent = 'Willkommen in meiner Klavierschule. Draußen am Laternenweg: alles über mich, meinen Unterricht und meine Musik – frei für alle. Drinnen im bunten Haus: das Klassenzimmer für Schülerinnen und Schüler. Tipp unten auf »Weiter«.';
+    $('ctext').textContent = 'Willkommen in meiner Klavierschule. Lerne Klavier – und lerne üben. Draußen am Laternenweg: alles über mich, meinen Unterricht, den Lehrplan und meine Musik – frei für alle. Drinnen im bunten Haus: das Klassenzimmer für Schülerinnen und Schüler. Tipp unten auf »Weiter«.';
     $('cformula').textContent = 'Hier klingt Musik: tipp auf ♪ unten rechts.';
   } else {
     const st = stations[i];
-    $('cnum').textContent = i + 1; $('cnum').style.background = BADGE[i];
+    $('cnum').textContent = NUM(i); $('cnum').style.background = BADGE[i];
     $('ctitle').textContent = st.title; $('ctext').textContent = innerWidth < 600 ? st.short : st.text; $('cformula').textContent = st.formula;
     if (!ctrlCache[i]) { const d = document.createElement('div'); d.style.display = 'contents'; st.controls(d); memberControls(i, d); ctrlCache[i] = d; }
     box.appendChild(ctrlCache[i]);
@@ -2255,15 +2441,19 @@ function setActive(i, open) {
 }
 function updateNext() {
   const n = nextIndex();
-  $('next').textContent = `Weiter → ${n + 1} · ${stations[n].title}`;
+  $('next').textContent = `Weiter → ${NUM(n)} · ${stations[n].title}`;
 }
-function nextIndex() {
-  const cur = cam.fly ? cam.fly.i : active;
-  return cur < 0 ? 0 : (cur + 1) % (ACCESS ? stations.length : 4);
+// »Weiter« and »‹« walk the TOUR (02.12.2026: the Lehrplan is no. 2, right after the Infotisch)
+function tourStep(d) {
+  const cur = cam.fly ? cam.fly.i : active, len = ACCESS ? TOUR.length : TOUR_OUT;
+  const p = TOUR.indexOf(cur);
+  if (p < 0) return d > 0 ? TOUR[0] : TOUR[len - 1];
+  return TOUR[(p + d + len) % len];
 }
+function nextIndex() { return tourStep(1); }
 function nextStation() { flyTo(nextIndex()); hideHint(); }
 $('next').addEventListener('click', nextStation);
-$('prev').addEventListener('click', () => { const cur = cam.fly ? cam.fly.i : active; flyTo(cur <= 0 ? (ACCESS ? stations.length : 4) - 1 : cur - 1); hideHint(); });
+$('prev').addEventListener('click', () => { flyTo(tourStep(-1)); hideHint(); });
 $('tog').addEventListener('click', () => { $('card').classList.toggle('min'); $('tog').textContent = $('card').classList.contains('min') ? '+' : '–'; });
 const bgm = new Audio('banshu-ori-2.mp3'); bgm.loop = true; bgm.preload = 'none'; bgm.volume = 0;
 function toggleSound() { const on = AUDIO.toggle(); $('snd').textContent = on ? '♪' : '♪'; $('snd').classList.toggle('on', on); if (on) bgm.play().catch(() => {}); else bgm.pause(); }
@@ -2363,7 +2553,8 @@ function animateFigure(f, speed, dt) {
 
 // --- Konstantin, walking his rounds: same place for everyone, driven by the clock ---
 const NPC_ROUTE = [ // [x, z, pause s, say]
-  [0, 2.6, 0], [0.1, 12, 0], [-0.3, 22, 0], [0.2, 31, 0], [-2.2, 33.6, 6, 'Hallo! Schau dich ruhig um – im Buch steht alles über den Unterricht.'],
+  [0, 2.6, 0], [0.1, 12, 0], [-0.3, 22, 0], [0.2, 31, 0], [0.3, 40.4, 0], [2.4, 42.3, 7, 'Das ist mein Lehrplan: acht Grade, je zwölf Termine. Tipp auf eine Stufe!'],
+  [0.2, 39, 0], [-2.2, 33.6, 6, 'Hallo! Schau dich ruhig um – im Buch steht alles über den Unterricht.'],
   [0.2, 28, 0], [0.3, 12, 0], [2.4, 10.4, 4, 'Wenn du magst: trag dich bei der Anmeldung ein.'], [0, 6, 0], [0, 2.6, 0],
   [0, -2, 0], [-4.5, -12, 0], [-9.8, -15.2, 5, 'Hier liegen die Video-Lektionen.'], [-5, -19.5, 0], [-2.6, -23.6, 0], [1.5, -23.4, 0],
   [2.2, -27.4, 0], [3.0, -30.6, 10, 'Gleich geht’s los – ich bereite die nächste Stunde vor.'], [2.2, -27.4, 0], [1.5, -23.4, 0], [4.8, -20.5, 0],
@@ -2449,14 +2640,17 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 // start pose (optionally at a station, for links and screenshots)
+let START_AT = false;
 {
-  let s = parseInt(Q.get('st') || '0', 10);
-  if (!ACCESS && isInside(s - 1)) s = 4;
-  if (s >= 1 && s <= stations.length) { setActive(s - 1, true); const v = viewPose(s - 1); cam.pos.copy(v.pos); cam.hy = v.pos.y; cam.yaw = cam.tyaw = v.yaw; cam.pitch = cam.tpitch = v.pitch; }
+  // ?st=N is the number in the tour (1 Lehrplan, 2 Infotisch, … 8 Teestube); ?st=lehrplan also works
+  const sq = (Q.get('st') || '').toLowerCase();
+  let i = /^(lehrplan|kompendium)$/.test(sq) ? 7 : TOUR[parseInt(sq || '0', 10) - 1];
+  if (i !== undefined && !ACCESS && isInside(i)) i = 3;
+  if (i !== undefined) { setActive(i, true); const v = viewPose(i); cam.pos.copy(v.pos); cam.hy = v.pos.y; cam.yaw = cam.tyaw = v.yaw; cam.pitch = cam.tpitch = v.pitch; START_AT = true; }
 }
 let last = performance.now(), T = 0, frames = 0, fpsAcc = 0, fpsN = 0;
 const showFps = Q.has('fps'); if (showFps) $('fps').style.display = 'block';
-function loop(now) {
+function frame(now) {
   const dt = clamp((now - last) / 1000, 0, 0.05); last = now; T += dt; frames++;
   SH.uTime.value = T;
   updateCamera(dt);
@@ -2479,9 +2673,13 @@ function loop(now) {
   renderer.render(scene, camera);
   if (showFps) { fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { $('fps').textContent = Math.round(fpsN / fpsAcc) + ' fps · ' + renderer.info.render.triangles + ' tri · ' + renderer.info.render.calls + ' calls'; fpsAcc = 0; fpsN = 0; } }
   if (frames === 20) window.__ready = true;
-  requestAnimationFrame(loop);
 }
-if (!(parseInt(Q.get('st') || '0', 10) >= 1)) setActive(-1);
+function loop(now) { frame(now); requestAnimationFrame(loop); }
+// for tests in a hidden tab (no animation frames): window.__tick(n) draws n frames of 1/30 s
+window.__tick = (n = 1) => { for (let k = 0; k < n; k++) frame(last + 1000 / 30); };
+if (!START_AT) setActive(-1);
+// ?komp=1 (overview) or ?komp=g3t5 opens the Lehrplan sheet right away (links from kompendium.html and posts)
+{ const k = Q.get('komp'); if (k) { const m = k.match(/^g(\d)(?:t(\d{1,2}))?$/); setTimeout(() => openKomp(m ? (m[2] ? { v: 'termin', g: +m[1], t: +m[2] } : { v: 'grade', g: +m[1] }) : { v: 'map' }), 600); } }
 requestAnimationFrame(loop);
 window.__stats = () => ({ tri: renderer.info.render.triangles, calls: renderer.info.render.calls });
 window.__flyTo = flyTo; window.__st = stations; window.__cam = cam; window.__nan = () => { const out = []; scene.traverse((o) => { const p = o.geometry && o.geometry.attributes.position; if (p) { for (let i = 0; i < p.array.length; i++) if (isNaN(p.array[i])) { out.push(o.type + ':' + JSON.stringify(o.geometry.parameters) + (o.parent && o.parent.type) + ':' + p.array.length + ':' + i + ':' + JSON.stringify(o.position)); break; } } }); return out; };
