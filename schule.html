@@ -2472,8 +2472,12 @@ if (Q.has('shot')) { $('hint').style.display = 'none'; }
 // ---------------------------------------------------------------------------
 const kstore = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 { const m = location.hash.match(/^#m([A-Za-z0-9]+)$/); if (m) { kstore.set('schule-key', m[1]); history.replaceState(null, '', location.pathname + location.search); } }
-const KEY = kstore.get('schule-key') || kstore.get('garden-key') || '';
+let KEY = kstore.get('schule-key') || kstore.get('garden-key') || '';
 let ME = null, ACCESS = !!KEY; // optimistic until the server answers
+// a key link opened while the page is already open: let the door open right away
+addEventListener('hashchange', () => { const m = location.hash.match(/^#m([A-Za-z0-9]+)$/); if (!m) return;
+  kstore.set('schule-key', m[1]); KEY = m[1]; ACCESS = true; history.replaceState(null, '', location.pathname + location.search);
+  say('Die Tür ist für dich offen.'); refreshCard(); });
 const isInside = (i) => !!(PLACES[i] && PLACES[i].inside);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function lockedMsg() { if (T - (lockedMsg.t || -9) < 4) return; lockedMsg.t = T; say('Das Haus ist für Schülerinnen und Schüler. Deinen Schlüssel bekommst du bei der Anmeldung.'); }
@@ -2514,7 +2518,7 @@ if (KEY) memberApi('/api/member').then((m) => {
   ME = m; ACCESS = true; refreshCard();
   setTimeout(() => say(m.role === 'owner' ? 'Willkommen zu Hause, Konstantin.' : `Hallo, ${m.name}! Die Tür ist für dich offen.`), 900);
 }).catch((e) => {
-  if (e.code !== 403) return; // server hiccup: stay optimistic
+  if (e.code !== 403) { setTimeout(() => say('Die Tür ist für dich offen.'), 900); return; } // no server (static site) or hiccup: stay open
   ACCESS = false; if (kstore.get('schule-key') === KEY) kstore.del('schule-key');
   if (Math.hypot(cam.pos.x - CENTER.x, cam.pos.z - CENTER.z) < HALL_R) { cam.fly = null; cam.pos.set(0, 1.7, ROAD_Z0 + 2.5); cam.yaw = cam.tyaw = 0; }
 });
