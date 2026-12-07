@@ -26,8 +26,8 @@ header{position:fixed;top:max(26px,env(safe-area-inset-top));left:0;right:0;text
 h1{font:400 clamp(42px,6.2vw,76px)/1 Italiana,Georgia,serif;letter-spacing:.02em;color:#f8e8c3}
 header p{margin-top:8px;font-size:clamp(17px,1.6vw,21px);font-style:italic;color:#cfdad3}
 .landed header{opacity:1}
-#words{position:fixed;left:0;right:0;top:16vh;padding:0 28px;text-align:center;font:italic clamp(23px,2.9vw,38px)/1.35 Crimson,Georgia,serif;color:#f8ead0;text-shadow:0 2px 26px #020813,0 0 60px #020813;opacity:0;transform:translateY(12px);transition:opacity 1.3s,transform 1.8s;pointer-events:none}
-.flying.words #words{opacity:1;transform:none}
+#words{position:fixed;left:0;top:calc(16vh - 60px);pointer-events:none;opacity:0;will-change:opacity;transition:opacity 1.3s}
+.ready #words{opacity:.004}.ready.flying.words #words{opacity:1}
 #skip,#again{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));padding:11px 14px;font-style:italic;font-size:18px;color:#d5dfdc;text-shadow:0 1px 12px #020813;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s,color .2s}
 #skip:hover,#again:hover{color:#ffd68f}
 .ready.flying #skip{opacity:.9;visibility:visible;transition-delay:1.2s}.landed #again{opacity:.85;visibility:visible;transition-delay:1.2s}
@@ -76,7 +76,7 @@ header p{margin-top:8px;font-size:clamp(17px,1.6vw,21px);font-style:italic;color
 <canvas id="sky" role="img" aria-label="Ein kleiner moosiger Planet mit Klavier, Kontrabass und einem Tisch aus einem Baumstamm, auf dem drei Blätter liegen"></canvas>
 <div id="veil"></div>
 <div id="wait">Die Sterne werden gestimmt …</div>
-<p id="words">Bilita Mpash:<br>das Glücksgefühl, das nach einem schönen Traum bleibt</p>
+<canvas id="words" role="img" aria-label="Bilita Mpash: das Glücksgefühl, das nach einem schönen Traum bleibt"></canvas>
 <header><h1>Duo Bilita</h1><p>Klavier und Kontrabass</p></header>
 <nav id="nav" aria-label="Blätter auf dem Tisch"><button data-open="ueber">Über uns</button><button data-open="bio">Biografien</button><button data-open="musik">Musik</button></nav>
 <button id="skip">Flug überspringen</button>
@@ -747,17 +747,23 @@ function frame(dt){
 }
 renderer.shadowMap.needsUpdate=true;
 if(calm||location.hash==='#tisch'){land();gT=99}else document.body.classList.add('flying');
+{const c=$('#words'),g=c.getContext('2d');let W=0;const draw=()=>{if(innerWidth===W)return;W=innerWidth;const q=Math.min(devicePixelRatio||1,2.5),f=clamp(W*.029,23,38),lh=f*1.35,font='italic '+f+'px Crimson,Georgia,serif',L=['Bilita Mpash:'];g.font=font;let z='';for(const w of'das Glücksgefühl, das nach einem schönen Traum bleibt'.split(' ')){const n=z?z+' '+w:w;if(g.measureText(n).width>W-56){L.push(z);z=w}else z=n}L.push(z);
+ const H=Math.ceil(L.length*lh+120);c.width=W*q;c.height=H*q;c.style.width=W+'px';c.style.height=H+'px';g.scale(q,q);g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f8ead0';g.shadowColor='#020813';for(const[b,y]of[[50*q,0],[24*q,2*q],[0,0]]){g.shadowBlur=b;g.shadowOffsetY=y;L.forEach((l,i)=>g.fillText(l,W/2,60+(i+.5)*lh))}};draw();addEventListener('resize',draw)}
 planet.scale.setScalar(1);scene.updateMatrixWorld(true);scene.attach(lampL);
 if(phase==='fly'){const s=[T,now],gl=renderer.getContext(),px=new Uint8Array(4),pause=()=>new Promise(r=>setTimeout(r,0)),setR=d=>{dpr=d;renderer.setPixelRatio(d);resize()};
  const draw=x=>{const a=performance.now();T=x;frame(1e-4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};
  for(const x of[21.9,16.9,8,4.3,6.5,12,23.8,25.4]){draw(x);await pause()}
- const cost=async()=>{let m=0;for(const x of[11,22]){draw(x);m=Math.max(m,Math.min(draw(x),draw(x),draw(x)));await pause()}return m};
- const Z=15,d1=dpr,c1=await cost();if(c1>Z&&d1>.8){setR(.8);const c2=await cost(),b=(c1-c2)/(d1*d1-.64);setR(c2>c1*.9?d1:clamp(Math.sqrt(Math.max(0,(Z-c2+b*.64)/b)),.8,d1))}
+ // Schaerfe an echten laufenden Bildern messen (Standbilder mit readPixels taeuschen am Handy: 60 ms statt 16 ms)
+ cv.style.transition='none';cv.style.opacity='.004';
+ const live=()=>new Promise(ok=>{let i=0,a=0;const t0=performance.now(),f=n=>{T=24.4;frame(1e-4);if(++i===16)a=n;if(i>16&&(i===46||performance.now()-t0>2500))ok((n-a)/(i-16));else requestAnimationFrame(f)};requestAnimationFrame(f)});
+ if(small&&dpr>1.1)setR(1.1); // Handy: fluessig geht vor scharf (Pixel 6 lief mit .8 durchgehend 60)
+ const d1=dpr;let c=await live(),c1=c;for(const q of[.85,.73,.57]){if(c<18||d1*q<.79)break;setR(d1*q);c=await live()}if(c>c1*.88&&dpr<d1)setR(d1*.85);
+ cv.style.opacity='0';cv.offsetWidth;cv.style.transition='';cv.style.opacity='';
  [T,now]=s;document.body.classList.remove('words')}frame(0.0001);document.body.classList.add('ready');
 let mess=null;if(location.hash==='#messen'){const S=[],B=[];let p=0;mess=(n,dt)=>{const a=performance.now();frame(dt);const c=performance.now()-a,g=p?n-p:0;p=n;const i=T|0,q=S[i]??=[0,0,0];q[0]++;q[1]=Math.max(q[1],g);q[2]=Math.max(q[2],c);if(g>45)B.push([T.toFixed(1),g|0,c|0]);
  if(phase!=='fly'){mess=null;hold=true;const gl=renderer.getContext(),x=new Uint8Array(4),K=[];phase='fly';flyOnly.forEach(o=>o.visible=true);for(let s=0;s<26;s+=2){T=s;let m=1e9;for(let j=0;j<4;j++){const a=performance.now();frame(1e-5);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,x);m=Math.min(m,performance.now()-a)}K.push(s+':'+m.toFixed(0))}
   T=FLY;land();hold=false;const e=gl.getExtension('WEBGL_debug_renderer_info'),o=document.createElement('pre');o.style.cssText='position:fixed;inset:0;z-index:99;margin:0;padding:14px;overflow:auto;background:#000;color:#fff;font:12px/1.35 monospace;white-space:pre-wrap';
-  o.textContent='MESSUNG Duo Bilita v3\n'+(e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'')+'\nBild '+cv.width+'x'+cv.height+' Schaerfe '+dpr.toFixed(2)+'/'+devicePixelRatio+'\n\nSek: Bilder/Luecke/Rechnen\n'+S.map((q,i)=>i+': '+q.map(Math.round).join('/')).join('   ')+'\n\nHaenger ('+B.length+') Zeit:Luecke/Rechnen\n'+B.slice(0,45).map(b=>b[0]+':'+b[1]+'/'+b[2]).join('  ')+'\n\nStandbilder ms\n'+K.join('  ');document.body.append(o)}}}
+  o.textContent='MESSUNG Duo Bilita v4\n'+(e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'')+'\nBild '+cv.width+'x'+cv.height+' Schaerfe '+dpr.toFixed(2)+'/'+devicePixelRatio+'\n\nSek: Bilder/Luecke/Rechnen\n'+S.map((q,i)=>i+': '+q.map(Math.round).join('/')).join('   ')+'\n\nHaenger ('+B.length+') Zeit:Luecke/Rechnen\n'+B.slice(0,45).map(b=>b[0]+':'+b[1]+'/'+b[2]).join('  ')+'\n\nStandbilder ms\n'+K.join('  ');document.body.append(o)}}}
 let last=performance.now(),acc=0,cnt=0,cut=false;
 function loop(n){requestAnimationFrame(loop);const dt=hold?0:Math.min(.05,(n-last)/1000);const gap=n-last;last=n;if(gap>400||phase==='fly')acc=cnt=0;else{acc+=gap;if(++cnt===90){const ms=acc/90;acc=cnt=0;if(!cut&&ms>36&&dpr>.8){cut=true;dpr=Math.max(.8,dpr*.7);renderer.setPixelRatio(dpr);resize()}}}
   if(openId&&docs[openId].up>.995)return;if(mess)mess(n,dt);else frame(dt)}
