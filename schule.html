@@ -89,6 +89,19 @@
   .ph{background:#fff3c4;border-radius:3px;padding:0 4px;font-weight:700;color:#7a5a00;font-style:normal}
   #toast{position:fixed;z-index:9;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--paper);font:600 14px/1.3 var(--sans);padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:88vw;text-align:center}
   #toast.on{opacity:1}
+  #bubble{position:fixed;z-index:8;left:0;top:0;width:max-content;max-width:min(330px,76vw);padding:11px 15px 12px;background:#FBF4E4;border:2px solid var(--ink);border-radius:18px;
+    box-shadow:3px 4px 0 rgba(42,28,19,.28);font:italic 16px/1.4 var(--serif);color:var(--ink);opacity:0;transition:opacity .6s;pointer-events:none;transform:translate(-50%,-100%)}
+  #bubble.on{opacity:1}
+  #bubble::after{content:'';position:absolute;left:var(--tail,50%);bottom:-10px;width:16px;height:16px;background:#FBF4E4;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+  #bubble .you{font:600 12.5px/1.3 var(--sans);color:var(--inkFaint);margin-bottom:5px}
+  #bubble .you:empty{display:none}
+  #bubble .nt{display:none;width:100%;height:auto;margin-top:8px;border-radius:6px}
+  #bubble.notes .nt{display:block}
+  #bubble .rp{display:none;margin-top:10px;gap:6px;flex-wrap:wrap}
+  #bubble .rp.on{display:flex;pointer-events:auto}
+  #bubble .rp .btn{font:600 13px/1.25 var(--sans);padding:7px 11px;background:#F6E7C4;text-align:left}
+  @media (max-width:600px){#bubble{font-size:14.5px;padding:9px 12px 10px}}
+  #up{display:none}
   #who{position:fixed;z-index:6;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 34px);font:600 13px/1 var(--sans);color:var(--paper);background:rgba(30,39,64,.7);padding:6px 10px;border-radius:14px}
   #who:empty{display:none}
   #proto{position:fixed;z-index:6;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font:800 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(149,59,96,.88);padding:6px 9px;border-radius:4px;pointer-events:none}
@@ -112,7 +125,7 @@ var a=null;function u(){if(a)return;a=new Audio('data:audio/wav;base64,UklGRmQGA
   <div class="row"><div class="num" id="cnum">♪</div><div><h2 id="ctitle">Klavierschule</h2><div class="body"><p id="ctext"></p></div></div></div>
   <div class="body"><div class="ctrls" id="cctrls"></div><div class="formula" id="cformula"></div></div>
 </div>
-<div id="nav"><button class="btn" id="prev" aria-label="zurück">‹</button><button class="btn" id="next">Weiter → 1 · Infotisch</button><button class="btn" id="snd">♪</button></div>
+<div id="nav"><button class="btn" id="prev" aria-label="zurück">‹</button><button class="btn" id="up">🚶 Aufstehen</button><button class="btn" id="next">Weiter → 1 · Infotisch</button><button class="btn" id="snd">♪</button></div>
 <div id="more"><div class="box paper" id="morebox"><button class="x" id="morex" aria-label="schließen">×</button><div id="morebody"></div></div></div>
 <div id="joyzone"></div>
 <div id="joy"><div id="knob"></div></div>
@@ -1186,6 +1199,8 @@ const AUDIO = (() => {
     },
     pad(level) { if (ctx && on) padGain.gain.setTargetAtTime(0.02 * level, ctx.currentTime, 0.8); },
     bell(f, vol = 0.6, delay = 0) { if (!ctx || !on) return; note(f, ctx.currentTime + delay, 2.6, 0.07 * vol, 'sine', [1, 2.0, 3.01, 4.2]); },
+    // the girl's murmur while her words appear: tiny soft syllables, not real speech (10.12.2026)
+    blip(f, vol = 0.3) { if (!ctx || !on) return; note(f, ctx.currentTime, 0.1, 0.05 * vol, 'triangle', [1, 2.01]); },
     tick(vol = 0.5, pitch = 1800, at = null) { if (!ctx || !on) return; click(at ?? ctx.currentTime, 0.25 * vol, pitch); },
     now() { return ctx ? ctx.currentTime : 0; },
   };
@@ -1619,10 +1634,62 @@ makeStation(3, {
 // ===========================================================================
 // 2. NOTENBIBLIOTHEK — scores on the shelf, one plays itself
 // ===========================================================================
+// ===========================================================================
+// FIGURES FROM THE GRAFING FILMS (10.12.2026): pixel Kostya from »Sweet Dualism«
+// is the librarian, the girl in red from the »Crimson« Christmas market pours tea
+// ===========================================================================
+const PX_PAL = { k: '#805056', s: '#96BEEB', w: '#EBF0F5', t: '#BEAA3C', h: '#283250' };
+const PX_SPR = {
+  run0: ['....hhhh....', '...hhhhhh...', '..tthhssss..', '..ttsskssk..', '..ttssssss..', '....ssss....', '...kkkkk....', '..kkkkkkks..', '..skkkkk....', '...kkkkk....', '...kk.kk....', '..kk...kk...', '.ww.....ww..'],
+  run1: ['....hhhh....', '...hhhhhh...', '..tthhssss..', '..ttsskssk..', '..ttssssss..', '....ssss....', '...kkkkk....', '...kkkkks...', '...skkkk....', '...kkkkk....', '....kkk.....', '....kkk.....', '....www.....'],
+  jump: ['....hhhh..s.', '...hhhhhh.k.', '..tthhsssskk', '..ttsskssk..', '..ttssssss..', '.s..ssss....', '.kkkkkkk....', '..kkkkkk....', '...kkkkk....', '...kkkkkk...', '..kkk..kww..', '.wwk........', '............'],
+  danA: ['.s..hhhh....', '.k.hhhhhh...', '.ktthhssss..', '..ttsskssk..', '..ttssssss..', '..k.ssss....', '...kkkkkk...', '....kkkk.k..', '....kkkk.s..', '...kkkkk....', '...kk.kk....', '..kk...kk...', '.ww.....ww..'],
+  danB: ['....hhhh..s.', '...hhhhhh.k.', '..tthhssssk.', '..ttsskssk..', '..ttssssss..', '....ssss.k..', '...kkkkkk...', '.k.kkkkk....', '.s.kkkk.....', '...kkkkk....', '....kkkk....', '....kk.kk...', '...ww...ww..'],
+  carry: ['s...hhhh...s', 'k..hhhhhh..k', 'k.tthhssss.k', 'k.ttsskssk.k', 'kkttsssssskk', '....ssss....', '...kkkkk....', '...kkkkk....', '...kkkkk....', '...kkkkk....', '...kk.kk....', '..kk...kk...', '.ww.....ww..'],
+  bow: ['............', '............', '............', '............', '....kkkk....', '...kkkkkkhh.', '...kkk.khhhh', '...kk..tthss', '...kk.sttsks', '...kk..sssss', '...kk.......', '...kk.......', '...wwww.....'],
+};
+const PX_TEX = {};
+for (const k in PX_SPR) {
+  const rows = PX_SPR[k], c = mkCanvas(12, 13), g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (PX_PAL[ch]) { g.fillStyle = PX_PAL[ch]; g.fillRect(x, y, 1, 1); } }));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  PX_TEX[k] = t;
+}
+// a flat pixel figure that always turns its face to the camera; x/z in the station's frame
+function pixelFigure(st, x, z, size = 0.95) {
+  const mat = inkMat({ map: PX_TEX.run0, flat: 1, hatch: 0, alphaTest: 0.5, side: THREE.DoubleSide });
+  const m = mesh(new THREE.PlaneGeometry(size * 12 / 13, size), mat, st.g, [x, size / 2, z]);
+  const shadow = mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.18, depthWrite: false }), st.g, [x, 0.035, z], [-Math.PI / 2, 0, 0]);
+  return { m, shadow, size, x, z, y: 0, face: 1, frame(k, flip) { mat.uniforms.uMap.value = PX_TEX[k]; if (flip !== undefined) this.face = flip ? -1 : 1; },
+    place(x, z, y = 0) { this.x = x; this.z = z; this.y = y; m.position.set(x, size / 2 + y, z); shadow.position.set(x, 0.035, z); shadow.material.opacity = 0.18 * Math.max(0, 1 - y); },
+    turn() { const ry = cam.yaw - st.yaw; m.rotation.y = ry; m.scale.x = this.face; return ry; } };
+}
+// the wooden toy figure of the Crimson market (cone body, ball head, stick arms), in the school's ink look
+function toyFigure(parent, o) {
+  const g = new THREE.Group(); g.scale.setScalar(o.s || 1); g.rotation.order = 'YXZ'; parent.add(g);
+  const coat = inkMat({ color: o.mantel }), skin = inkMat({ color: '#EEC39A' }), black = inkMat({ color: '#231C1A' }), legs = inkMat({ color: o.hose || '#3A3030' });
+  const leg = {}; // legs hang from the hips, so she can walk and sit
+  for (const s of [-1, 1]) { const L = new THREE.Group(); L.position.set(s * 0.11, 0.46, 0); g.add(L); leg[s] = L; mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.42, 12), legs, L, [0, -0.21, 0]); const f = mesh(new THREE.SphereGeometry(0.11, 12, 8), black, L, [0, -0.4, 0.05]); f.scale.set(0.9, 0.6, 1.35); }
+  const dress = [[0.001, 0.3], [0.36, 0.3], [0.375, 0.34], [0.30, 0.62], [0.19, 1.02], [0.12, 1.14], [0.001, 1.16]].map(([x, y]) => new THREE.Vector2(x, y));
+  mesh(new THREE.LatheGeometry(dress, 28), coat, g, [0, 0, 0], null, 0.012);
+  for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(0.022, 8, 6), inkMat({ color: '#F0C25A' }), g, [0, 0.62 + i * 0.15, 0.282 - 0.048 * i]);
+  const K = new THREE.Group(); K.position.y = 1.17; g.add(K);
+  mesh(new THREE.SphereGeometry(0.2, 18, 14), skin, K, [0, 0.17, 0], null, 0.008); mesh(new THREE.SphereGeometry(0.03, 8, 6), skin, K, [0, 0.15, 0.2]);
+  for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(0.02, 8, 6), black, K, [s * 0.07, 0.2, 0.185]); const b = mesh(new THREE.SphereGeometry(0.035, 8, 6), inkMat({ color: '#E58A78' }), K, [s * 0.11, 0.12, 0.155]); b.scale.z = 0.4; }
+  const cap = inkMat({ color: o.muetze }), wool = inkMat({ color: '#F4EAD6' });
+  mesh(new THREE.SphereGeometry(0.212, 20, 10, 0, TAU, 0, 1.35), cap, K, [0, 0.18, -0.008], null, 0.008);
+  mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 26), wool, K, [0, 0.235, -0.005], [Math.PI / 2, 0, 0]); mesh(new THREE.SphereGeometry(0.06, 10, 8), wool, K, [0, 0.43, 0]);
+  for (const s of [-1, 1]) { const z = mesh(new THREE.SphereGeometry(0.055, 10, 8), inkMat({ color: '#B8772E' }), K, [s * 0.2, 0.06, -0.02]); z.scale.y = 1.9; }
+  const sc = inkMat({ color: o.schal }); mesh(new THREE.TorusGeometry(0.125, 0.045, 8, 24), sc, g, [0, 1.15, 0], [Math.PI / 2, 0, 0]); mesh(new THREE.BoxGeometry(0.08, 0.3, 0.03), sc, g, [0.1, 1, 0.2], [0, 0, -0.25]);
+  const arm = {};
+  for (const s of [-1, 1]) { const A = new THREE.Group(); A.position.set(s * 0.215, 1.04, 0); A.rotation.z = s * 0.25; g.add(A); arm[s] = A;
+    mesh(new THREE.CapsuleGeometry(0.062, 0.36, 4, 10), coat, A, [0, -0.2, 0]); mesh(new THREE.SphereGeometry(0.06, 10, 8), skin, A, [0, -0.45, 0]); }
+  return { g, head: K, arm, leg };
+}
 const PRELUDE = [60, 64, 67, 72, 76, 67, 72, 76, 60, 64, 67, 72, 76, 67, 72, 76, 60, 62, 69, 74, 77, 69, 74, 77, 60, 62, 69, 74, 77, 69, 74, 77];
 makeStation(4, {
   title: 'Videothek & Noten',
-  text: 'Video-Lektionen und Noten bekommen meine Schülerinnen und Schüler im Kabinett. Hier im Schaufenster zeige ich ein Beispiel. Tipp auf das Notenblatt am Pult – es spielt den Anfang von Bachs Präludium in C-Dur.',
+  text: 'Video-Lektionen und Noten bekommen meine Schülerinnen und Schüler im Kabinett. Hier im Schaufenster zeige ich ein Beispiel. Tipp auf das Regal: Der kleine Bibliothekar holt dir die Noten, und am Pult erklingt der Anfang von Bachs Präludium in C-Dur.',
   short: 'Lektionen und Noten: für Schüler*innen. Hier ein Beispiel. Tipp aufs Notenblatt: Bach.',
   formula: 'Alle Video-Lektionen und Noten als PDF: nur für Schüler*innen.',
   view: { pos: [0, 2.4, 7.0], look: [0, 1.8, -0.8], mk: 1.08 },
@@ -1648,7 +1715,7 @@ makeStation(4, {
     const R = mulberry(11);
     for (let r = 0; r < 4; r++) {
       mesh(new THREE.BoxGeometry(3.2, 0.05, 0.55), woodMat, G, [bx, 0.15 + r * 0.66, bz + 0.05]);
-      let x = bx - 1.52; while (true) { const w = 0.07 + R() * 0.08, h = 0.42 + R() * 0.16; if (x + w > bx + 1.5) break; mesh(new THREE.BoxGeometry(w, h, 0.4), inkMat({ color: cols[Math.floor(R() * cols.length)], border: 0.6 }), G, [x + w / 2, 0.18 + r * 0.66 + h / 2, bz + 0.1]); x += w + 0.012; }
+      let x = bx - 1.52; while (true) { const w = 0.07 + R() * 0.08, h = 0.42 + R() * 0.16; if (x + w > bx + 1.5) break; const b = mesh(new THREE.BoxGeometry(w, h, 0.4), inkMat({ color: cols[Math.floor(R() * cols.length)], border: 0.6 }), G, [x + w / 2, 0.18 + r * 0.66 + h / 2, bz + 0.1]); if (r === 1 && x > bx + 0.9) (st.books = st.books || []).push(b); x += w + 0.012; }
     }
     st.rects.push([bx - 1.75, bx + 1.75, bz - 0.4, bz + 0.35]);
     // music stand with an open score
@@ -1662,18 +1729,52 @@ makeStation(4, {
     const sheet = mesh(new THREE.PlaneGeometry(0.9, 0.64), inkMat({ map: tex(sc, { aniso: 8 }), flat: 1, hatch: 0, side: THREE.DoubleSide }), S, [0, 1.55, 0.03], [-0.25, 0, 0]);
     mesh(new THREE.BoxGeometry(0.94, 0.04, 0.08), inkSolid, S, [0, 1.24, 0.08]);
     st.sheetGlow = glowSprite('#FFE6A0', 1.6, S, [0, 1.55, 0.1], 0);
-    tappable(st, sheet, 0.6, () => { playSeq(PRELUDE, 0.19, 0.75); st.playing = PRELUDE.length * 0.19 + 1.5; });
+    tappable(st, sheet, 0.6, () => fetchScore(st));
+    // the librarian: pixel Kostya fetches the score from the shelf (tap the shelf, the sheet or the button)
+    st.lib = pixelFigure(st, 0.55, 0.95, 1.05); st.lib.frame('danA'); st.libT = -1;
+    { const h = new THREE.Group(); h.position.set(bx, 1.4, bz + 0.3); G.add(h); tappable(st, h, 1.2, () => fetchScore(st)); }
     stationLantern(st, -2.7, 1.3);
     st.notesFx = riseNotes(st, [-0.4, 1.9, 0.6], 4, 0.8);
     hitBox(st, 4, 3.4, 2.4, [0, 1.7, -0.6]);
     st.playing = 0;
   },
-  update(st, dt) { st.playing = Math.max(0, st.playing - dt); st.sheetGlow.material.opacity = Math.min(1, st.playing) * 0.6; st.notesFx(T, SND.prox[4] * (0.3 + Math.min(1, st.playing))); },
+  update(st, dt) { st.playing = Math.max(0, st.playing - dt); st.sheetGlow.material.opacity = Math.min(1, st.playing) * 0.6; st.notesFx(T, SND.prox[4] * (0.3 + Math.min(1, st.playing))); if (st.dist < 30) librarian(st, dt); },
   controls(box) {
     box.innerHTML = `<button class="btn on" data-a="bach">▶ Bach, Präludium C-Dur</button><div class="note">Beispiel-Video: ${PH('folgt')} · Alle Lektionen und Noten: 🔒 nur für Schüler*innen</div>`;
-    box.querySelector('[data-a]').addEventListener('click', () => { playSeq(PRELUDE, 0.19, 0.75); stations[4].playing = PRELUDE.length * 0.19 + 1.5; });
+    box.querySelector('[data-a]').addEventListener('click', () => fetchScore(stations[4]));
   },
 });
+
+// the librarian's errand: run to the shelf, jump, pull a score, carry it to the stand, it plays; then a little dance
+const LIB = { home: [0.55, 0.95], shelf: [-0.05, -0.95], stand: [-0.25, 0.95] };
+function fetchScore(st) {
+  if (st.libT >= 0 && st.libT < 4.2) return;                     // already on the way: the music comes when he arrives
+  if (st.libT >= 4.2 && st.playing > 0) return;
+  st.libT = 0; st.book = st.books[Math.floor(Math.random() * st.books.length)]; st.book.userData.z0 = st.book.userData.z0 ?? st.book.position.z;
+  st.libFrom = [st.lib.x, st.lib.z]; st.libSaid = false;
+}
+function librarian(st, dt) {
+  const L = st.lib, ry = L.turn(), t = st.libT;
+  const go = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+  const face = (dx, dz) => { const sx = Math.cos(ry) * dx - Math.sin(ry) * dz; if (Math.abs(sx) > 1e-4) L.face = sx < 0 ? -1 : 1; };
+  const run = () => (Math.floor(T * 8) % 2 ? 'run0' : 'run1');
+  if (t < 0) { L.frame(Math.floor(T * 1.2) % 2 ? 'danA' : 'run1'); return; }  // waiting: shifts from foot to foot
+  st.libT += dt;
+  const bk = st.book;
+  if (t < 1.3) { const u = smooth(0, 1, t / 1.3), p = go(st.libFrom, LIB.shelf, u); face(LIB.shelf[0] - st.libFrom[0], LIB.shelf[1] - st.libFrom[1]); L.place(p[0], p[1]); L.frame(run()); }
+  else if (t < 2.1) { const u = (t - 1.3) / 0.8; L.place(LIB.shelf[0], LIB.shelf[1], 0.55 * Math.sin(Math.PI * u)); L.frame('jump'); bk.position.z = bk.userData.z0 + 0.3 * smooth(0.3, 0.7, u); }
+  else if (t < 3.6) { const u = smooth(0, 1, (t - 2.1) / 1.5), p = go(LIB.shelf, LIB.stand, u); face(LIB.stand[0] - LIB.shelf[0], LIB.stand[1] - LIB.shelf[1]);
+    L.place(p[0], p[1]); L.frame('carry'); bk.visible = false;
+    if (!st.carried) { st.carried = mesh(new THREE.BoxGeometry(0.34, 0.08, 0.26), bk.material, st.g); }
+    st.carried.visible = true; st.carried.position.set(p[0], L.size + 0.08, p[1]); st.carried.rotation.y = ry; }
+  else if (t < 4.2) { L.place(LIB.stand[0], LIB.stand[1]); L.frame('bow'); if (st.carried) st.carried.visible = false;
+    if (!st.libSaid) { st.libSaid = true; playSeq(PRELUDE, 0.19, 0.75); st.playing = PRELUDE.length * 0.19 + 1.5; } }
+  else if (st.playing > 1.5) { L.place(LIB.stand[0], LIB.stand[1], Math.abs(Math.sin(T * 5.2)) * 0.06); L.frame(Math.floor(T * 2.6) % 2 ? 'danA' : 'danB'); }
+  else { const u = smooth(0, 1, Math.min(1, (st.playing > 0 ? 0 : (st.libBack = (st.libBack || 0) + dt)) / 1.2)), p = go(LIB.stand, LIB.home, u);
+    face(LIB.home[0] - LIB.stand[0], LIB.home[1] - LIB.stand[1]); L.place(p[0], p[1]); L.frame(u < 1 ? run() : 'danA');
+    bk.visible = true; bk.position.z = bk.userData.z0;
+    if (u >= 1) { st.libT = -1; st.libBack = 0; L.face = -1; } }
+}
 
 // ===========================================================================
 // 3. KONZERTSAAL — a small stage and the next concert
@@ -1826,8 +1927,8 @@ function pressKey(i, demo) {
 // ===========================================================================
 makeStation(6, {
   title: 'Teestube',
-  text: 'Hier sitzen wir bei einer Tasse Tee und ich erzähle, welche Musik ich liebe und empfehle – die Welt rund ums Klavier, die nicht in eine Stunde passt. Tipp auf die Schallplatte.',
-  short: 'Bei einer Tasse Tee: Musik, die ich empfehle. Tipp auf die Schallplatte.',
+  text: 'Hier sitzen wir bei einer Tasse Tee und ich erzähle, welche Musik ich liebe und empfehle – die Welt rund ums Klavier, die nicht in eine Stunde passt. Das Mädchen in Rot stöbert in den Platten, legt eine auf oder spielt am kleinen Digitalpiano – bitte sie um Tee. In der Lounge kannst du dich zu ihr setzen.',
+  short: 'Bei einer Tasse Tee: Musik, die ich empfehle. Das Mädchen in Rot schenkt dir ein.',
   formula: 'Empfehlung: Katia & Marielle Labèque, Klavierduo · weitere folgen',
   view: { pos: [0, 2.3, 6.4], look: [0, 1.2, -0.6], mk: 1.08 },
   build(st) {
@@ -1844,15 +1945,24 @@ makeStation(6, {
       mesh(new THREE.BoxGeometry(0.8, 0.4, 0.75), chair, C, [0, 0.3, 0], null, 0.01); mesh(new THREE.BoxGeometry(0.8, 0.7, 0.18), chair, C, [0, 0.75, -0.3], null, 0.01);
       for (const x of [-0.42, 0.42]) mesh(new THREE.BoxGeometry(0.14, 0.55, 0.75), chair, C, [x, 0.45, 0], null, 0.01);
       st.rects.push([s * 1.45 - 0.5, s * 1.45 + 0.5, -0.4, 0.6]); }
-    // teapot and cups, steam rising
-    const pot = new THREE.Group(); pot.position.set(-0.15, 0.65, 0.25); G.add(pot);
+    // the girl in red from the Crimson market lives here (10.12.2026): records, turntable, digital piano,
+    // tea for you; in the lounge she sits down with you — see «THE GIRL IN RED» below the station
+    st.girl = toyFigure(G, { s: 0.95, mantel: '#C9302B', muetze: '#C9302B', schal: '#F0C25A', hose: '#F1E2C2' });
+    st.girl.g.position.set(0.05, 0, -0.95); st.girl.g.rotation.y = Math.PI;
+    // teapot (on the table until she takes it) and cups, steam rising
+    const pot = new THREE.Group(); st.pot = pot; st.potHome = [-0.22, 0.655, -0.2];
     const china = inkMat({ color: '#F4EFE6' });
     const body = mesh(new THREE.SphereGeometry(0.17, 18, 12), china, pot, [0, 0.15, 0], null, 0.006); body.scale.y = 0.85;
     mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.18, 8), china, pot, [0.19, 0.17, 0], [0, 0, -0.9]);
     mesh(new THREE.TorusGeometry(0.08, 0.018, 6, 14), china, pot, [-0.18, 0.17, 0], [0, 0, 0]);
     mesh(new THREE.SphereGeometry(0.03, 8, 6), china, pot, [0, 0.3, 0]);
-    for (const [x, z] of [[0.3, 0.05], [0.12, 0.5]]) { mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 14), china, G, [x, 0.69, z], null, 0.005); mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.01, 16), china, G, [x, 0.655, z]); }
-    st.steam = []; for (let k = 0; k < 3; k++) { const sp = glowSprite('#FFFFFF', 0.25, G, [0.04, 1.0, 0.25], 0); st.steam.push(sp); }
+    potTo(st, st.potHome, 'home');
+    for (const [x, z] of [[0.33, -0.12], [0.12, 0.5]]) { mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 14), china, G, [x, 0.69, z], null, 0.005); mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.01, 16), china, G, [x, 0.655, z]); }
+    st.tea = mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.01, 14), inkMat({ color: '#9A4A1E', flat: 1, hatch: 0 }), G, [0.33, 0.66, -0.12]); st.tea.visible = false;
+    st.stream = mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), inkMat({ color: '#B8642A', flat: 1, hatch: 0 }), G, [0.33, 0.8, -0.12]); st.stream.visible = false;
+    st.cup = { mesh: st.tea, y0: 0.66, dy: 0.06, full: 0, x: 0.33, z: -0.12, top: 0.68 };
+    st.headTap = tappable(st, st.girl.head, 0.5, () => girlWantsTea(st));
+    st.steam = []; for (let k = 0; k < 3; k++) { const sp = glowSprite('#FFFFFF', 0.25, G, [0.33, 0.8, -0.12], 0); st.steam.push(sp); }
     // a record player on a sideboard, the record turns
     mesh(new THREE.BoxGeometry(2.2, 0.9, 0.6), woodDark, G, [0, 0.45, -1.7], null, 0.012);
     st.rects.push([-1.15, 1.15, -2.05, -1.35]);
@@ -1863,7 +1973,27 @@ makeStation(6, {
     tappable(st, st.disc, 0.4, () => { st.spin = !st.spin; if (st.spin) playSeq([62, 66, 69, 74, 0, 73, 69, 66], 0.42, 0.55); });
     st.spin = true;
     // a small stack of records and a framed recommendation card on the wall
-    for (let k = 0; k < 5; k++) mesh(new THREE.BoxGeometry(0.34, 0.34, 0.02), inkMat({ color: [PAL.teal, PAL.ochre, PAL.rose, '#3B5E8C', PAL.red][k] }), G, [-0.6 + k * 0.012, 1.08, -1.75 + k * 0.025], [-0.15, 0, 0]);
+    st.recs = []; for (let k = 0; k < 6; k++) { const r = mesh(new THREE.BoxGeometry(0.34, 0.34, 0.02), inkMat({ color: [PAL.teal, PAL.ochre, PAL.rose, '#3B5E8C', PAL.red, '#E7B43A'][k] }), G, [-0.6 + k * 0.012, 1.08, -1.82 + k * 0.03], [-0.15, 0, 0]); st.recs.push(r); }
+    // a compact digital piano with a chair, next to the records (10.12.2026)
+    { const DP = new THREE.Group(); DP.position.set(-2.55, 0, -2.05); G.add(DP);
+      const dark = inkMat({ color: '#2B2730', border: 0.8 }), ivory = inkMat({ color: '#F4EFE6' }), blk = inkMat({ color: '#1A1618', flat: 1, hatch: 0 });
+      for (const x of [-0.56, 0.56]) mesh(new THREE.BoxGeometry(0.05, 0.72, 0.3), dark, DP, [x, 0.36, 0], null, 0.008);
+      mesh(new THREE.BoxGeometry(1.1, 0.04, 0.04), dark, DP, [0, 0.12, -0.1]);
+      mesh(new THREE.BoxGeometry(1.2, 0.11, 0.34), dark, DP, [0, 0.77, 0], null, 0.01);
+      mesh(new THREE.BoxGeometry(1.08, 0.025, 0.13), ivory, DP, [0, 0.835, 0.09], null, 0.004);
+      for (let k = 0; k < 20; k++) { if (k % 7 === 2 || k % 7 === 6) continue; mesh(new THREE.BoxGeometry(0.026, 0.022, 0.08), blk, DP, [-0.54 + (k + 1) * 0.0514, 0.857, 0.065]); }
+      mesh(new THREE.BoxGeometry(0.56, 0.24, 0.02), dark, DP, [0, 0.95, -0.12], [-0.2, 0, 0]);
+      const sc = paperCanvas(256, 128, PAL.white, { seed: 61, vignette: 0.2 }), sg = sc.getContext('2d'); sg.strokeStyle = PAL.inkSoft; sg.lineWidth = 2;
+      for (let r = 0; r < 2; r++) for (let l = 0; l < 5; l++) { sg.beginPath(); sg.moveTo(12, 24 + r * 56 + l * 7); sg.lineTo(244, 24 + r * 56 + l * 7); sg.stroke(); }
+      mesh(new THREE.PlaneGeometry(0.4, 0.2), inkMat({ map: tex(sc), flat: 1, hatch: 0 }), DP, [0, 0.97, -0.105], [-0.2, 0, 0]);
+      glowSprite('#7FE6CC', 0.06, DP, [0.5, 0.83, 0.16], 0.9);
+      const CH = new THREE.Group(); CH.position.set(-2.55, 0, -1.6); G.add(CH);
+      const cw = inkMat({ color: '#A0522D', border: 0.8 });
+      mesh(new THREE.BoxGeometry(0.44, 0.05, 0.4), cw, CH, [0, 0.47, 0], null, 0.008);
+      for (const [x, z] of [[-0.19, -0.17], [0.19, -0.17], [-0.19, 0.17], [0.19, 0.17]]) mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.47, 6), cw, CH, [x, 0.235, z]);
+      mesh(new THREE.BoxGeometry(0.44, 0.34, 0.04), cw, CH, [0, 0.73, 0.19], null, 0.008);
+      st.rects.push([-3.2, -1.9, -2.25, -1.85]);
+    }
     board(st, { title: 'Musik zum Tee', body: 'Katia & Marielle Labèque, Klavierduo – zeitgenössische Klassik, fantastischer Klang. Weitere Empfehlungen folgen.', formula: 'ausgewählt von Konstantin' }, [-1.2, 0, -2.6], 2.0);
     stationLantern(st, -2.8, 1.2);
     st.notesFx = riseNotes(st, [0.5, 1.2, -1.7], 4, 0.6);
@@ -1871,13 +2001,337 @@ makeStation(6, {
   },
   update(st, dt) {
     if (st.spin) st.disc.rotation.z -= dt * 3.5;
-    st.steam.forEach((s, k) => { const a = (T * 0.35 + k / 3) % 1; s.position.set(0.04 + Math.sin(a * 5 + k) * 0.05, 0.95 + a * 0.6, 0.25); s.material.opacity = Math.sin(a * Math.PI) * 0.35; s.scale.setScalar(0.15 + a * 0.3); });
+    girlUpdate(st, dt);
+    st.steam.forEach((s, k) => { const a = (T * 0.35 + k / 3) % 1; s.position.set(0.33 + Math.sin(a * 5 + k) * 0.04, 0.74 + a * 0.5, -0.12); s.material.opacity = Math.sin(a * Math.PI) * 0.35 * st.cup.full; s.scale.setScalar(0.12 + a * 0.25); });
     st.notesFx(T, SND.prox[6] * (st.spin ? 0.8 : 0));
   },
   controls(box) {
-    box.innerHTML = `<div class="note"><b>Katia & Marielle Labèque</b> · Klavierduo · weitere Empfehlungen: ${PH('folgen')}</div>`;
+    box.innerHTML = `<button class="btn on" data-a="tea">🫖 Tee einschenken</button><div class="note"><b>Katia & Marielle Labèque</b> · Klavierduo · weitere Empfehlungen: ${PH('folgen')}</div>`;
+    box.querySelector('[data-a=tea]').addEventListener('click', () => girlWantsTea(stations[6]));
   },
 });
+
+// ---------------------------------------------------------------------------
+// THE GIRL IN RED (10.12.2026, Kostya's idea). She lives in the Teestube: browses the records,
+// puts one on, sits down at the little digital piano and gets up again, pours tea when asked.
+// »Zum Tee setzen« in the lounge: you sit down in the red armchair; she fetches the teapot,
+// pours for you and for herself, sits down across from you and talks about music — very quietly,
+// in speech bubbles, for about five minutes. Then she thanks you, bows and goes back.
+// Everything she does is a little script (a generator) that runs one frame at a time.
+// ---------------------------------------------------------------------------
+const TEA_SET = { tbl: [0.25, 1.45], me: [-1.6, 1.3], her: [2.1, 1.6] }; // the lounge corner, around CENTER
+const TEA_CUPS = {};                                                       // filled by the centre block
+const GIRL = { x: 0.05, z: -0.95, y: 0, yaw: Math.PI, yawT: Math.PI, anim: 'idle', at: 0, moving: false, ph: 0, seat: 0, standTo: null,
+  wantPour: false, autoWait: 2, mode: 'home', co: null, next: null, speaking: false, reply: -1, abort: false, nt: 0, ni: 0 };
+const G6 = { rec: [-0.6, -1.0], tt: [0.5, -1.0], pianoWay: [-2.55, -1.0], piano: [-2.55, -1.6], hall: [-1.3, -0.98] };
+let SEAT = null;
+
+function potTo(st, where, tag) {
+  const p = st.pot;
+  if (where === 'hand') { st.girl.arm[1].add(p); p.position.set(0, -0.56, 0.1); p.scale.setScalar(0.7); p.rotation.set(0, -Math.PI / 2, 0); st.potAt = 'hand'; }
+  else { st.g.add(p); p.position.set(...where); p.scale.setScalar(0.665); p.rotation.set(0, -Math.PI / 2 + 0.6, 0); st.potAt = tag; }
+}
+// where to stand so that the pot in her raised hand is over the cup (tuned at the Teestube table)
+function pourSpot(cup, yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); return [cup.x - (0.28 * c + 0.73 * s), cup.z - (-0.28 * s + 0.73 * c)]; }
+function cupDraw(c) { c.mesh.visible = c.full > 0.02; c.mesh.position.y = c.y0 + c.dy * c.full; }
+const inStube = (G) => G.x > -3.4 && G.x < 3.3 && G.z > -2.2 && G.z < 1.7;
+const stubeOut = (G) => (G.z < -0.5 ? [[G.x, -1.0], [1.35, -1.0], [2.35, -0.6], [2.45, 1.3]] : [[2.45, 1.3]]);
+const STUBE_IN = [[2.45, 1.3], [2.35, -0.6], [1.35, -1.0]];
+
+// the lounge places, in the Teestube's own frame (she belongs to that room)
+function teaPlaces(st) {
+  if (st.lp) return st.lp;
+  st.g.updateMatrixWorld(true); TEA_CUPS.T0.updateMatrixWorld(true);
+  const loc = (w) => { const v = st.g.worldToLocal(w.clone()); return [v.x, v.z]; };
+  const W = (cx, cz) => loc(V3(CENTER.x + cx, 0, CENTER.z + cz));
+  for (const k of ['me', 'her']) { const c = TEA_CUPS[k], l = loc(TEA_CUPS.T0.localToWorld(V3(c.tx, 0, c.tz))); c.x = l[0]; c.z = l[1]; }
+  const { me, her } = TEA_SET, dx = me[0] - her[0], dz = me[1] - her[1], dl = Math.hypot(dx, dz);
+  const pourYaw = -st.yaw; // facing the door side of the hall, the table in front of her
+  const pp = loc(TEA_CUPS.T0.localToWorld(V3(0.42, 0, -0.32)));
+  return (st.lp = { pourYaw, via: W(her[0] + 0.9, her[1] - 2.0), edge: W(1.45, 0.85),
+    s1: pourSpot(TEA_CUPS.me, pourYaw), s2: pourSpot(TEA_CUPS.her, pourYaw), potAt: [pp[0], 0.5, pp[1]],
+    sitWay: W(her[0] + dx / dl * 0.62, her[1] + dz / dl * 0.62), sit: W(her[0] + dx / dl * 0.04, her[1] + dz / dl * 0.04),
+    sitYaw: Math.atan2(dx, dz) - st.yaw });
+}
+
+// --- the little scripts ---------------------------------------------------------
+function* gWait(sec) { let t = 0; while (t < sec) t += (yield); }
+function* gWalk(pts, speed = 1.15) {
+  const G = GIRL; G.anim = 'walk';
+  for (const [x, z] of pts) for (;;) {
+    const dt = (yield), dx = x - G.x, dz = z - G.z, d = Math.hypot(dx, dz);
+    if (d < 0.02) break;
+    const s = Math.min(d, speed * dt); G.x += dx / d * s; G.z += dz / d * s; G.yawT = Math.atan2(dx, dz); G.moving = true; G.ph += s * 7;
+  }
+  G.anim = 'idle';
+}
+function* gDo(anim, sec, yaw) {
+  const G = GIRL; if (yaw !== undefined) G.yawT = yaw; G.anim = anim; G.at = 0;
+  let t = 0; while (t < sec) { t += (yield); if (G.wantPour && G.mode === 'home') break; }
+}
+function* gSit(pos, yaw, seatY, way) {
+  const G = GIRL, x0 = G.x, z0 = G.z; G.yawT = yaw; G.standTo = way; G.anim = 'idle';
+  let t = 0; while (t < 0.7) { t += (yield); const k = smooth(0, 0.7, t); G.x = lerp(x0, pos[0], k); G.z = lerp(z0, pos[1], k); G.seat = k; G.y = seatY * k; }
+}
+function* gStand() {
+  const G = GIRL, x0 = G.x, z0 = G.z, y0 = G.y, s0 = G.seat, to = G.standTo || [G.x, G.z]; G.anim = 'idle';
+  let t = 0; while (t < 0.6) { t += (yield); const k = smooth(0, 0.6, t); G.x = lerp(x0, to[0], k); G.z = lerp(z0, to[1], k); G.seat = s0 * (1 - k); G.y = y0 * (1 - k); }
+  G.seat = 0; G.y = 0;
+}
+// she lifts the pot over the cup, tilts it, a thin stream of tea, the cup fills; then she rocks a little, pleased
+function* gPour(st, cup, yaw) {
+  const G = GIRL; G.yawT = yaw; yield* gWait(0.35);
+  G.anim = 'pour'; G.at = 0; let t = 0;
+  while (t < 5.0) {
+    const dt = (yield); t += dt; const on = t > 1.6 && t < 3.8; st.stream.visible = on;
+    if (on) { cup.full = Math.min(1, cup.full + dt / 2.2); const top = 0.84; st.stream.scale.y = top - cup.top + 0.04; st.stream.position.set(cup.x, (top + cup.top - 0.04) / 2, cup.z); }
+  }
+  st.stream.visible = false; cup.full = Math.max(cup.full, 0.95);
+  G.anim = 'happy'; G.at = 0; yield* gWait(1.3); G.anim = 'idle';
+}
+function* teaHere(st) {
+  const G = GIRL; G.wantPour = false;
+  const sp = pourSpot(st.cup, 0);
+  yield* gWalk([[G.x, -1.0], [sp[0], -1.0], sp]);
+  potTo(st, 'hand'); yield* gPour(st, st.cup, 0);
+  potTo(st, st.potHome, 'home');
+}
+// her day in the Teestube
+function* girlLife(st) {
+  const G = GIRL, R = Math.random;
+  for (;;) {
+    if (G.wantPour) { yield* teaHere(st); continue; }
+    yield* gWalk([G6.rec]); yield* gDo('browse', 4 + R() * 4, Math.PI);
+    if (G.wantPour) continue;
+    if (R() < 0.6) { yield* gWalk([G6.tt]); yield* gDo('tt', 1.3, Math.PI); st.spin = true; yield* gDo('listen', 2.5 + R() * 2); }
+    if (G.wantPour) continue;
+    if (R() < 0.65) {
+      yield* gWalk([[G.x, -1.0], G6.hall, G6.pianoWay]); yield* gSit(G6.piano, Math.PI, 0.058, G6.pianoWay);
+      yield* gDo('play', 7 + R() * 9); yield* gStand();
+      if (G.wantPour) continue;
+      if (R() < 0.4) { yield* gDo('idle', 1.5 + R() * 2, 0); yield* gWalk([G6.pianoWay]); yield* gSit(G6.piano, Math.PI, 0.058, G6.pianoWay); yield* gDo('play', 5 + R() * 6); yield* gStand(); }
+    }
+    if (G.wantPour) continue;
+    yield* gWalk([[G.x, -1.0], [0.05, -0.95]]); yield* gDo('idle', 2 + R() * 3, 0);
+  }
+}
+// »Zum Tee setzen«
+function* teaLounge(st) {
+  const G = GIRL, L = teaPlaces(st); G.mode = 'lounge'; G.abort = false; G.wantPour = false; st.stream.visible = false; G.anim = 'idle';
+  if (G.seat > 0) yield* gStand();
+  if (st.potAt === 'home') {
+    if (!inStube(G)) yield* gWalk([L.via, ...STUBE_IN]);
+    const sp = pourSpot(st.cup, 0); yield* gWalk([[G.x, -1.0], [sp[0], -1.0], sp]); G.yawT = 0; yield* gWait(0.4); potTo(st, 'hand');
+  } else if (st.potAt === 'lounge') { yield* gWalk([L.s2]); yield* gWait(0.3); potTo(st, 'hand'); }
+  if (inStube(G)) yield* gWalk(stubeOut(G));
+  yield* gWalk([L.via, L.s1], 1.6); yield* gPour(st, TEA_CUPS.me, L.pourYaw);           // for you first
+  yield* gWalk([L.s2]); yield* gPour(st, TEA_CUPS.her, L.pourYaw);                // then for herself
+  potTo(st, L.potAt, 'lounge');
+  yield* gWalk([L.edge, L.sitWay]); yield* gSit(L.sit, L.sitYaw, 0.088, L.sitWay);
+  G.anim = 'talk'; G.at = 0;
+  yield* talk();
+  BUB.hide(); yield* gStand();
+  if (SEAT && !G.abort) { yield* gDo('bow', 1.7, L.sitYaw); }
+  G.anim = 'idle';
+  yield* gWalk([L.edge, L.s2]); potTo(st, 'hand');
+  yield* gWalk([L.via, ...STUBE_IN], 1.5);
+  const sp = pourSpot(st.cup, 0); yield* gWalk([[G.x, -1.0], [sp[0], -1.0], sp]); G.yawT = 0; yield* gWait(0.3);
+  potTo(st, st.potHome, 'home'); G.mode = 'home'; G.abort = false;
+}
+
+// --- the conversation -----------------------------------------------------------
+const TUNES = {
+  // not Glass's notes: an own little pattern in his manner, broken chords that slowly shift
+  glass: { show: [69, 72, 76, 72, 76, 72, 65, 69, 72, 69, 72, 69], group: 3, label: 'so ungefähr geht das Muster',
+    play() { const ch = [[69, 72, 76, 72, 76, 72, 57], [65, 69, 72, 69, 72, 69, 53], [64, 67, 72, 67, 72, 67, 52], [67, 71, 74, 71, 74, 71, 55], [69, 72, 76, 72, 76, 72, 57]];
+      let k = 0; for (const c of ch) for (let r = 0; r < 2; r++) { for (let i = 0; i < 6; i++) AUDIO.bell(PIANO(c[i]), 0.3, 0.3 + (k * 6 + i) * 0.19); if (!r) AUDIO.bell(PIANO(c[6]), 0.36, 0.3 + k * 6 * 0.19); k++; } } },
+  bach: { show: PRELUDE.slice(0, 8), group: 4, label: 'J. S. Bach · Präludium C-Dur',
+    play() { PRELUDE.slice(0, 16).forEach((n, i) => AUDIO.bell(PIANO(n), 0.3, 0.3 + i * 0.24)); } },
+};
+const TALK = [
+  { q: 'Weißt du, ich habe neulich ein neues Stück von Philip Glass gelernt. Ich bin immer noch ganz verzaubert davon.', r: ['Was verzaubert dich daran?', 'Philip Glass? Erzähl mir davon.'],
+    a: ['Dass fast nichts passiert – und trotzdem alles.', 'Er baut seine Musik aus ganz wenigen Tönen. Sie kreisen, immer wieder, wie ein ruhiger Atem.'] },
+  { q: 'Es sind fast nur gebrochene Akkorde. Immer dieselben Töne – und ganz langsam verschiebt sich etwas. Hör mal, so ungefähr:', tune: 'glass', r: ['Wie Wasser, das sich bewegt.', 'Wird das nicht langweilig?'],
+    a: ['Ja! Man schaut hin, und es ist nie dasselbe Wasser.', 'Das dachte ich zuerst auch. Aber nach einer Weile hört man plötzlich Dinge, die vorher nicht da waren.'] },
+  { q: 'Beim Üben habe ich gemerkt: Wenn ich zähle, wird es eng. Wenn ich atme, wird es weit.', r: ['Wie übst du so ein Stück?', 'Atmen am Klavier?'],
+    a: ['Ganz langsam. Erst die linke Hand allein, bis sie läuft wie ein stilles Uhrwerk. Dann kommt die rechte dazu.', 'Ja, wirklich. Die Phrase atmet mit dir. Sonst klingt es wie eine Nähmaschine.'] },
+  { q: 'Mein Lehrer sagt: Wiederholung ist kein Stillstand. Jede Wiederholung geht ein bisschen tiefer.', r: ['Das stimmt auch beim Üben.', 'Wer ist dein Lehrer?'],
+    a: ['Genau. Die zehnte Wiederholung ist eine andere als die erste – wenn man dabei zuhört.', 'Konstantin, hier hinter dem Vorhang. Er sagt immer: Lerne Klavier – und lerne üben.'] },
+  { q: 'Und weißt du, woran mich das erinnert? Bachs Präludium in C-Dur ist eigentlich auch nur gebrochene Akkorde.', tune: 'bach', r: ['Stimmt, da ist es wieder!', 'Und trotzdem klingt es ganz anders.'],
+    a: ['Dreihundert Jahre dazwischen – und dieselbe Idee: ein Akkord, der sich langsam bewegt.', 'Ja. Bei Bach will jeder Akkord irgendwohin. Bei Glass darf er einfach da sein.'] },
+  { q: 'Manchmal finde ich die Pausen schöner als die Töne.', r: ['Warum?', 'Stille gehört zur Musik.'],
+    a: ['Weil man in der Pause hört, was gerade war. Wie ein Nachklang im Kopf.', 'Ja. Ohne Stille wäre Musik ein Fluss ohne Ufer.'] },
+  { q: 'Hörst du lieber leise Musik oder laute?', r: ['Leise.', 'Laute!'],
+    a: ['Ich auch. Leise Musik kommt näher heran.', 'Laut ist auch schön – wie ein Gewitter. Aber danach brauche ich eine Tasse Tee.'] },
+  { q: 'Drüben auf dem Plattenspieler liegen gerade Katia und Marielle Labèque. Zwei Schwestern, vier Hände.', r: ['Spielst du auch vierhändig?', 'Klingt wie ein kleines Orchester.'],
+    a: ['Manchmal, mit meiner Freundin. Man muss sich gut zuhören, sonst läuft eine davon.', 'Ja, und man hört nicht mehr, wer welchen Ton spielt. Das mag ich.'] },
+  { q: 'Glass hat auch Musik für Filme geschrieben. Beim Spielen sehe ich immer Bilder vor mir.', r: ['Was siehst du?', 'Das geht mir genauso.'],
+    a: ['Einen Zug in der Nacht. Fenster, die vorbeiziehen, eins nach dem anderen.', 'Dann spielen wir beide Kino im Kopf.'] },
+  { q: 'Und du – was spielst oder hörst du gerade?', r: ['Etwas Klassisches.', 'Ich fange gerade erst an.'],
+    a: ['Schön. Dann weißt du ja, wie lange man bei vier Takten bleiben kann.', 'Das ist die schönste Zeit. Jeder Ton ist noch ganz neu.'] },
+  { q: 'Der Tee wird kalt, wenn man zu lange redet. Mit Musik ist es umgekehrt: Sie wird warm, wenn man lange bei ihr bleibt.', r: ['Schön gesagt.', 'Dann trinken wir lieber.'],
+    a: ['Das ist mir gerade eingefallen. Ich schreibe es mir nachher auf.', 'Gute Idee. Auf die Musik – mit Tee.'] },
+  { q: 'Ich glaube, ich spiele das Glass-Stück heute Abend noch einmal. Ganz langsam, nur für mich.', tune: 'glass', r: ['Ich würde gern zuhören.', 'Viel Freude dabei.'],
+    a: ['Dann spiele ich es ein bisschen auch für dich.', 'Danke. Freude ist beim Üben das Wichtigste, oder?'] },
+];
+const BUB = (() => {
+  const el = document.createElement('div'); el.id = 'bubble';
+  el.innerHTML = '<div class="you"></div><div class="tx"></div><canvas class="nt" width="480" height="150"></canvas><div class="rp"></div>';
+  document.body.appendChild(el);
+  return { el, you: el.querySelector('.you'), tx: el.querySelector('.tx'), nt: el.querySelector('.nt'), rp: el.querySelector('.rp'), on: false,
+    show() { this.on = true; el.classList.add('on'); }, hide() { this.on = false; el.classList.remove('on'); this.rp.classList.remove('on'); } };
+})();
+function drawNotes(cv, tune) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, seq = tune.show, n = seq.length;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#FFFBF1'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#8A735C'; g.font = 'italic 19px Georgia, serif'; g.fillText(tune.label, 14, 24);
+  const gap = 13, top = 58, bot = top + 4 * gap, x0 = 22, x1 = W - 14, ink = '#2A1C13';
+  g.strokeStyle = ink; g.lineWidth = 1.3;
+  for (let l = 0; l < 5; l++) { g.beginPath(); g.moveTo(10, top + l * gap); g.lineTo(W - 10, top + l * gap); g.stroke(); }
+  const STEP = { 60: -2, 62: -1, 64: 0, 65: 1, 67: 2, 69: 3, 71: 4, 72: 5, 74: 6, 76: 7, 77: 8, 79: 9, 81: 10 };
+  const dx = (x1 - x0) / n, xs = seq.map((_, k) => x0 + dx * (k + 0.5)), ys = seq.map((m) => bot - STEP[m] * gap / 2);
+  if (n >= 12) { const bx = x0 + dx * (n / 2); g.beginPath(); g.moveTo(bx, top); g.lineTo(bx, bot); g.stroke(); }
+  g.beginPath(); g.moveTo(W - 10, top); g.lineTo(W - 10, bot); g.stroke();
+  g.fillStyle = ink;
+  seq.forEach((m, k) => {
+    const st = STEP[m];
+    if (st <= -2) { g.beginPath(); g.moveTo(xs[k] - 11, bot + gap); g.lineTo(xs[k] + 11, bot + gap); g.stroke(); }
+    if (st >= 10) { g.beginPath(); g.moveTo(xs[k] - 11, top - gap); g.lineTo(xs[k] + 11, top - gap); g.stroke(); }
+    g.save(); g.translate(xs[k], ys[k]); g.rotate(-0.35); g.beginPath(); g.ellipse(0, 0, 7, 5, 0, 0, TAU); g.fill(); g.restore();
+  });
+  for (let a = 0; a < n; a += tune.group) {
+    const idx = [...Array(tune.group).keys()].map((i) => a + i), avg = idx.reduce((s, i) => s + STEP[seq[i]], 0) / idx.length, up = avg < 4;
+    const by = up ? Math.min(...idx.map((i) => ys[i])) - 3.2 * gap : Math.max(...idx.map((i) => ys[i])) + 3.2 * gap, ox = up ? 6.2 : -6.2;
+    g.lineWidth = 1.4; idx.forEach((i) => { g.beginPath(); g.moveTo(xs[i] + ox, ys[i]); g.lineTo(xs[i] + ox, by); g.stroke(); });
+    g.lineWidth = 5; g.beginPath(); g.moveTo(xs[idx[0]] + ox, by); g.lineTo(xs[idx[idx.length - 1]] + ox, by); g.stroke();
+    if (tune.group === 3) { g.font = 'italic 15px Georgia, serif'; g.textAlign = 'center'; g.fillText('3', (xs[idx[0]] + xs[idx[2]]) / 2 + ox, up ? by - 7 : by + 17); g.textAlign = 'left'; }
+  }
+}
+function* gSay(text, tune, you) {
+  const G = GIRL; BUB.rp.classList.remove('on'); BUB.you.textContent = you ? 'Du: ' + you : '';
+  BUB.el.classList.toggle('notes', !!tune); if (tune) { drawNotes(BUB.nt, TUNES[tune]); TUNES[tune].play(); }
+  BUB.tx.textContent = ''; BUB.show(); G.speaking = true;
+  let n = 0, t = 0, lb = -1;
+  while (n < text.length) {
+    t += (yield); const want = Math.min(text.length, Math.floor(t * 30));
+    while (n < want) { const ch = text[n++]; if (/[aeiouäöüy]/i.test(ch) && t - lb > 0.09) { lb = t; AUDIO.blip(560 + Math.random() * 170 + (text.endsWith('?') ? n / text.length * 120 : 0), 0.35); } }
+    BUB.tx.textContent = text.slice(0, n);
+  }
+  G.speaking = false;
+  yield* gWait(1.6 + text.length * 0.045);
+}
+function* gAsk(opts, sec) {
+  const G = GIRL; G.reply = -1;
+  BUB.rp.innerHTML = opts.map((o, i) => `<button class="btn" data-i="${i}">${o}</button>`).join('');
+  [...BUB.rp.children].forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); G.reply = +b.dataset.i; }));
+  BUB.rp.classList.add('on');
+  let t = 0; while (t < sec && G.reply < 0 && !G.abort) t += (yield);
+  BUB.rp.classList.remove('on');
+  return G.reply;
+}
+function* talk() {
+  const G = GIRL, t0 = T;
+  yield* gWait(0.8);
+  yield* gSay('Danke, dass du dich zu mir setzt. Vorsicht, der Tee ist noch heiß.');
+  BUB.hide(); yield* gWait(2.5);
+  for (let k = 0; k < TALK.length; k++) {
+    if (G.abort || T - t0 > 285) break;
+    const b = TALK[k];
+    yield* gSay(b.q, b.tune);
+    if (G.abort) break;
+    const pick = yield* gAsk(b.r, 16);
+    if (G.abort) break;
+    if (pick >= 0) yield* gSay(b.a[pick], null, b.r[pick]);
+    BUB.hide();
+    const left = TALK.length - k - 1, spare = 300 - (T - t0) - left * 24;
+    yield* gWait(clamp(spare / (left + 1), 3, 12));
+  }
+  yield* gSay(G.abort ? 'Oh, du gehst schon? Danke dir – bis bald!' : 'Danke dir für das schöne Gespräch. Ich gehe zurück in die Teestube – die Platten warten schon auf mich.');
+}
+
+// --- every frame ----------------------------------------------------------------
+const NOODLE = [64, 67, 72, 67, 65, 69, 72, 69, 64, 67, 71, 67, 62, 65, 69, 65];
+const _hp = new THREE.Vector3();
+function girlWantsTea(st) {
+  if (GIRL.mode !== 'home') { say('Das Mädchen sitzt gerade in der Lounge beim Tee.'); return; }
+  GIRL.wantPour = true;
+}
+function girlCome(st) { const G = GIRL; if (G.mode === 'lounge' && !G.abort) return; G.next = teaLounge(st); }
+function girlUpdate(st, dt) {
+  const G = GIRL, F = st.girl;
+  if (G.next) { G.co = G.next; G.next = null; G.co.next(0); }
+  if (!G.co) { G.co = girlLife(st); G.co.next(0); }
+  if (G.co.next(dt).done) { G.co = girlLife(st); G.co.next(0); }
+  G.at += dt;
+  // tea for whoever stands at the Teestube
+  if (G.mode === 'home' && st.dist < 7 && st.cup.full < 0.2 && !G.wantPour) { G.autoWait -= dt; if (G.autoWait <= 0) { G.wantPour = true; G.autoWait = 14; } }
+  else if (st.dist >= 7) G.autoWait = 2;
+  if (G.mode === 'home' && !G.wantPour && G.anim !== 'pour') st.cup.full = Math.max(0, st.cup.full - dt * 0.03);
+  if (TEA_CUPS.me && G.mode === 'home') for (const k of ['me', 'her']) TEA_CUPS[k].full = Math.max(0, TEA_CUPS[k].full - dt * 0.004);
+  cupDraw(st.cup); if (TEA_CUPS.me) { cupDraw(TEA_CUPS.me); cupDraw(TEA_CUPS.her); }
+  // she can only be tapped at home
+  const tapOn = G.mode === 'home', i = st.taps.indexOf(st.headTap);
+  if (tapOn && i < 0) st.taps.push(st.headTap); else if (!tapOn && i >= 0) st.taps.splice(i, 1);
+  // a few soft notes from the digital piano, if you are near
+  if (G.anim === 'play' && G.seat > 0.9 && G.at > 0.6) { G.nt -= dt; if (G.nt <= 0) { G.nt = 0.42; if (SND.prox[6] > 0.05) AUDIO.bell(PIANO(NOODLE[G.ni++ % NOODLE.length]), 0.3 * SND.prox[6]); } }
+
+  // --- pose ---
+  G.yaw += angDiff(G.yaw, G.yawT) * (1 - Math.exp(-dt * 7));
+  const sw = G.moving ? Math.sin(G.ph) : 0; G.moving = false;
+  let a1 = [0.4 * sw, 0, 0.25], a0 = [-0.4 * sw, 0, -0.25], hx = 0, hy = 0, hz = 0, tw = 0, bow = 0, lift = Math.abs(sw) * 0.03;
+  const at = G.at;
+  switch (G.anim) {
+    case 'idle': hz = Math.sin(T * 0.9) * 0.06; if (!G.seat) tw = Math.sin(T * 0.5) * 0.08; break;
+    case 'browse': a0 = [-0.85, 0, -0.1]; a1 = [-0.85 - 0.3 * Math.max(0, Math.sin(at * 3.2)), 0, 0.1]; hx = 0.35; break;
+    case 'tt': a1 = [-1.15 * smooth(0, 0.6, at), 0, 0.2]; hx = 0.3; break;
+    case 'listen': hx = 0.05 + Math.sin(T * 4.2) * 0.08; hz = Math.sin(T * 2.1) * 0.08; tw = Math.sin(T * 2.1) * 0.1; break;
+    case 'play': { const p = smooth(0, 0.6, at); a1 = [-1.3 * p + 0.12 * Math.sin(at * 9), 0, 0.12]; a0 = [-1.3 * p + 0.12 * Math.sin(at * 9 + 1.7), 0, -0.12]; hz = Math.sin(at * 1.4) * 0.1; hx = 0.15; break; }
+    case 'pour': { const L = smooth(0, 1.0, at) * (1 - smooth(4.2, 5.0, at)), tl = smooth(1.1, 1.7, at) * (1 - smooth(3.6, 4.2, at));
+      a1 = [-1.25 * L, 0, 0.25 + 0.1 * L]; st.pot.rotation.set(1.25 * L, -Math.PI / 2, -0.9 * tl); hx = 0.25 * L; tw = -0.18 * L; break; }
+    case 'happy': lift = Math.abs(Math.sin(at * 7)) * 0.05 * (1 - smooth(0, 1.2, at)); break;
+    case 'talk': a0 = [-0.55, 0, -0.2]; a1 = [-0.55 - (G.speaking ? 0.35 * Math.max(0, Math.sin(at * 2.3)) : 0), 0, 0.2];
+      hz = Math.sin(T * 0.7) * 0.07; hy = G.speaking ? 0 : Math.sin(T * 0.35) * 0.3; break;
+    case 'bow': bow = 0.5 * Math.sin(Math.PI * Math.min(1, at / 1.5)); hx = bow * 0.6; break;
+  }
+  if (st.potAt === 'hand' && G.anim !== 'pour') { a1 = [-0.45 + 0.1 * sw, 0, 0.2]; st.pot.rotation.set(0.45 - 0.1 * sw, -Math.PI / 2, 0); }
+  F.arm[1].rotation.set(...a1); F.arm[-1].rotation.set(...a0); F.head.rotation.set(hx, hy, hz);
+  F.leg[1].rotation.x = -1.35 * G.seat + 0.45 * sw; F.leg[-1].rotation.x = -1.35 * G.seat - 0.45 * sw;
+  F.g.position.set(G.x, G.y + (G.seat ? 0 : lift), G.z); F.g.rotation.set(bow, G.yaw + tw, 0);
+  // the records lean forward one after another while she browses
+  const fi = G.anim === 'browse' ? Math.floor(at * 1.3) % (st.recs.length + 1) : -1;
+  st.recs.forEach((r, k) => { const want = fi >= 0 && k >= st.recs.length - fi ? 0.5 : -0.15; r.rotation.x += (want - r.rotation.x) * (1 - Math.exp(-dt * 10)); });
+  // the speech bubble floats over her head
+  if (BUB.on) {
+    F.head.getWorldPosition(_hp); _hp.y += 0.55; _hp.project(camera);
+    const el = BUB.el, w = el.offsetWidth, h = el.offsetHeight;
+    if (_hp.z > 1) el.style.visibility = 'hidden';
+    else {
+      el.style.visibility = '';
+      const sx = (_hp.x * 0.5 + 0.5) * innerWidth, sy = (-_hp.y * 0.5 + 0.5) * innerHeight;
+      const x = clamp(sx, w / 2 + 8, innerWidth - w / 2 - 8), y = clamp(sy, h + 10, innerHeight - 70);
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--tail', clamp(50 + (sx - x) / w * 100, 12, 88) + '%');
+    }
+  }
+}
+
+// sitting down in the red armchair, and getting up again
+function sitDown() {
+  if (!AUDIO.on) toggleSound();
+  const { me, her } = TEA_SET, th = Math.atan2(her[0] - me[0], her[1] - me[1]) - 0.07; // a little towards the Teestube
+  const fx = Math.sin(th), fz = Math.cos(th);
+  SEAT = { pos: V3(CENTER.x + me[0] - fx * 0.05, 1.3, CENTER.z + me[1] - fz * 0.05), yaw: Math.atan2(-fx, -fz), pitch: -0.07 };
+  const ty = cam.yaw + angDiff(cam.yaw, SEAT.yaw);
+  cam.fly = { i: -3, from: cam.pos.clone(), fy: cam.yaw, fp: cam.pitch, to: SEAT.pos.clone(), ty, tp: SEAT.pitch, t: 0, dur: 1.8 };
+  $('card').classList.add('min'); $('tog').textContent = '+'; $('up').style.display = 'inline-block';
+  girlCome(stations[6]); hideHint();
+}
+function leaveSeat(fly) {
+  if (!SEAT) return;
+  SEAT = null; $('up').style.display = 'none';
+  if (GIRL.mode === 'lounge') GIRL.abort = true;
+  cam.hy = 1.7;
+  if (fly) cam.fly = { i: -3, from: cam.pos.clone(), fy: cam.yaw, fp: cam.pitch, to: V3(CENTER.x + TEA_SET.me[0] - 0.8, 1.7, CENTER.z + TEA_SET.me[1] + 1.3), ty: cam.yaw, tp: -0.05, t: 0, dur: 0.9 };
+}
 
 // ===========================================================================
 // 2. LEHRPLAN (outside, 02.12.2026) — the Kompendium as one stand: a staircase
@@ -2168,45 +2622,54 @@ sofa(20.2, -21.2, 3.0, faceCentre(20.2, -21.2), '#8E4A3A');     // sofa on the r
     x.strokeStyle = 'rgba(240,210,150,.45)'; x.lineWidth = 6; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; x.beginPath(); x.arc(R + Math.cos(a) * R * 0.76, R + Math.sin(a) * R * 0.76, R * 0.07, 0, TAU); x.stroke(); } }, { seed: 91, vignette: 0.1 });
   const rug = mesh(new THREE.CircleGeometry(4.6, 64), inkMat({ map: tex(rc, { aniso: 8 }), flat: 1, hatch: 0 }), g, [0, 0.035, 0], [-Math.PI / 2, 0, 0]); rug.renderOrder = 2;
   // 26.10: no piano in the lounge any more — a low coffee table with tea, steam rising
-  const T0 = new THREE.Group(); T0.position.set(0.2, 0, 0.6); g.add(T0);
+  const T0 = new THREE.Group(); T0.position.set(TEA_SET.tbl[0], 0, TEA_SET.tbl[1]); g.add(T0); TEA_CUPS.T0 = T0;
   const top0 = mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.07, 36), woodMat, T0, [0, 0.46, 0], null, 0.01); top0.scale.z = 0.62;
   for (const [x, z] of [[-0.62, -0.3], [0.62, -0.3], [-0.62, 0.3], [0.62, 0.3]]) mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.44, 8), woodDark, T0, [x, 0.22, z]);
   { const tile = paperCanvas(256, 256, (x, w, h) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = HW.pal[(i * 3 + j * 5) % 8]; x.fillRect(i * 32, j * 32, 32, 32); } }, { seed: 9, vignette: 0.2 });
     }
   const china = inkMat({ color: '#F4EFE6' }), steamSrc = [];
   // teapot
-  { const P = new THREE.Group(); P.position.set(0.05, 0.5, 0); T0.add(P);
+  { const P = new THREE.Group(); P.position.set(-0.05, 0.5, -0.4); T0.add(P);
     mesh(new THREE.SphereGeometry(0.17, 18, 12), inkMat({ color: '#2F6DB5' }), P, [0, 0.15, 0], null, 0.008);
     mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.22, 8), inkMat({ color: '#2F6DB5' }), P, [0.2, 0.2, 0], [0, 0, -0.9]);
     mesh(new THREE.TorusGeometry(0.08, 0.018, 6, 14), inkMat({ color: '#2F6DB5' }), P, [-0.17, 0.17, 0], [0, 0, 0]);
     mesh(new THREE.SphereGeometry(0.035, 8, 6), gold0(), P, [0, 0.33, 0]);
-    steamSrc.push([0.32, 0.82, 0, 1.2]); }
+    steamSrc.push([0.22, 0.82, -0.4, 1.2]); }
   // four cups
-  for (const [x, z] of [[-0.55, 0.12], [-0.3, -0.33], [0.45, 0.3], [0.62, -0.18]]) {
+  for (const [x, z] of [[-0.3, -0.36], [0.2, 0.4]]) {
     mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.09, 14), china, T0, [x, 0.55, z], null, 0.004);
     const tea = mesh(new THREE.CircleGeometry(0.066, 14), inkMat({ color: '#9A5A2A', flat: 1, hatch: 0 }), T0, [x, 0.592, z], [-Math.PI / 2, 0, 0]); tea.renderOrder = 4;
     mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 16), china, T0, [x, 0.506, z]);
     steamSrc.push([x, 0.62, z, 1]);
   }
+  // two cups that the girl in red fills when you sit down for tea (10.12.2026)
+  for (const [key, x, z] of [['me', -0.55, 0.06], ['her', 0.6, 0.06]]) {
+    mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.09, 14), china, T0, [x, 0.55, z], null, 0.004);
+    mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 16), china, T0, [x, 0.506, z]);
+    const tea = mesh(new THREE.CircleGeometry(0.066, 14), inkMat({ color: '#9A5A2A', flat: 1, hatch: 0 }), T0, [x, 0.589, z], [-Math.PI / 2, 0, 0]); tea.renderOrder = 4; tea.visible = false;
+    TEA_CUPS[key] = { mesh: tea, y0: 0.589, dy: 0.009, full: 0, tx: x, tz: z, top: 0.55 };
+    steamSrc.push([x, 0.62, z, 1, TEA_CUPS[key]]);
+  }
   // steam: soft white puffs that rise, curl and fade — clearly visible
   const steamTex = radialSprite('rgba(255,255,255,0.85)', 'rgba(255,255,255,0)');
   const steam = [];
-  steamSrc.forEach(([x, y, z, k], j) => { for (let n = 0; n < 6; n++) { const m = new THREE.SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false, opacity: 0 }); const sp = new THREE.Sprite(m); T0.add(sp); steam.push({ sp, m, x, y, z, k, ph: n / 6, j }); } });
+  steamSrc.forEach(([x, y, z, k, cup], j) => { for (let n = 0; n < 6; n++) { const m = new THREE.SpriteMaterial({ map: steamTex, transparent: true, depthWrite: false, opacity: 0 }); const sp = new THREE.Sprite(m); T0.add(sp); steam.push({ sp, m, x, y, z, k, ph: n / 6, j, cup }); } });
   function stepSteam(T, boost) {
     for (const p of steam) { const a = (T * 0.22 * p.k + p.ph) % 1;
       p.sp.position.set(p.x + Math.sin(a * 7 + p.j) * 0.06 * (1 + a * 2), p.y + a * 1.1 * p.k, p.z + Math.cos(a * 5 + p.j) * 0.05 * (1 + a * 2));
       const sz = (0.16 + a * 0.55) * p.k; p.sp.scale.set(sz, sz * 1.3, 1);
-      p.m.opacity = Math.sin(a * Math.PI) * (0.72 + 0.28 * boost); }
+      p.m.opacity = Math.sin(a * Math.PI) * (0.72 + 0.28 * boost) * (p.cup ? Math.min(1, p.cup.full * 1.5) : 1); }
   }
   // a second armchair across the table, and a pouf
-  { const C2 = new THREE.Group(); C2.position.set(2.7, 0, 1.9); C2.rotation.y = -1.0; g.add(C2);
+  // 10.12.2026: the two armchairs face each other across the table — you sit in the red one, the girl in the blue one
+  { const C2 = new THREE.Group(); C2.position.set(TEA_SET.her[0], 0, TEA_SET.her[1]); C2.rotation.y = Math.atan2(TEA_SET.me[0] - TEA_SET.her[0], TEA_SET.me[1] - TEA_SET.her[1]); g.add(C2);
     const v2 = inkMat({ color: '#2F6DB5', border: 0.8 });
     mesh(new THREE.BoxGeometry(1.0, 0.45, 0.9), v2, C2, [0, 0.3, 0], null, 0.012); mesh(new THREE.BoxGeometry(1.0, 0.85, 0.22), v2, C2, [0, 0.85, -0.36], null, 0.012);
     for (const x of [-0.52, 0.52]) mesh(new THREE.BoxGeometry(0.18, 0.62, 0.9), v2, C2, [x, 0.5, 0], null, 0.01);
     mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.42, 18), inkMat({ color: '#E7B43A', border: 0.8 }), g, [0.4, 0.21, -1.3], null, 0.01); }
-  OBST.push([0.2 + CENTER.x, CENTER.z + 0.6, 1.0]);
+  OBST.push([TEA_SET.tbl[0] + CENTER.x, CENTER.z + TEA_SET.tbl[1], 1.0]);
   // armchair beside, turned towards the piano
-  const C = new THREE.Group(); C.position.set(-2.9, 0, 2.6); C.rotation.y = 0.9; g.add(C);
+  const C = new THREE.Group(); C.position.set(TEA_SET.me[0], 0, TEA_SET.me[1]); C.rotation.y = Math.atan2(TEA_SET.her[0] - TEA_SET.me[0], TEA_SET.her[1] - TEA_SET.me[1]); g.add(C);
   const velvet = inkMat({ color: '#8E4A3A', border: 0.8 });
   mesh(new THREE.BoxGeometry(1.0, 0.45, 0.9), velvet, C, [0, 0.3, 0], null, 0.012);
   mesh(new THREE.BoxGeometry(1.0, 0.85, 0.22), velvet, C, [0, 0.85, -0.36], null, 0.012);
@@ -2267,6 +2730,7 @@ function viewPose(i) {
 }
 function angDiff(a, b) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
 function flyTo(i) {
+  if (SEAT) leaveSeat(false);
   if (!ACCESS && isInside(i)) { lockedMsg(); i = 3; }
   cam.fly = null;
   setActive(i, true);
@@ -2372,6 +2836,15 @@ function updateCamera(dt) {
     cam.yaw = cam.tyaw = lerp(f.fy, f.ty, k); cam.pitch = cam.tpitch = lerp(f.fp, f.tp, k);
     cam.vel.set(0, 0, 0);
     if (f.t >= 1) { cam.fly = null; cam.hy = f.to.y; }
+  } else if (SEAT) {
+    // sitting in the red armchair: look around freely; walking (keys or the left finger) stands you up
+    const K = input.keys;
+    if (Math.hypot(input.joy.x, input.joy.y) > 0.35 || K.KeyW || K.KeyS || K.KeyA || K.KeyD || K.ArrowUp || K.ArrowDown) leaveSeat(true);
+    else {
+      if (K.ArrowLeft) cam.tyaw += dt * 1.8; if (K.ArrowRight) cam.tyaw -= dt * 1.8;
+      cam.pos.copy(SEAT.pos); cam.vel.set(0, 0, 0);
+      const kk = 1 - Math.exp(-dt * 16); cam.yaw += (cam.tyaw - cam.yaw) * kk; cam.pitch += (cam.tpitch - cam.pitch) * kk;
+    }
   } else {
     let mx = input.joy.x, mz = input.joy.y;
     const K = input.keys;
@@ -2419,11 +2892,12 @@ function setActive(i, open) {
   if (i === -3) {
     $('cnum').textContent = '♪'; $('cnum').style.background = PAL.sun;
     $('ctitle').textContent = 'Die Lounge';
-    $('ctext').textContent = 'Setz dich, nimm dir einen Tee. Hier trifft man sich vor und nach der Stunde – und hinter dem Vorhang wird gerade geübt.';
-    $('cformula').textContent = 'Tipp auf den Tisch: Tee einschenken.';
+    $('ctext').textContent = 'Setz dich zum Tee: Das Mädchen in Rot bringt dir eine Tasse und erzählt dir leise von Musik. Hier trifft man sich vor und nach der Stunde – und hinter dem Vorhang wird gerade geübt.';
+    $('cformula').textContent = 'Tipp auf »Zum Tee setzen«.';
     const d = document.createElement('div'); d.style.display = 'contents';
-    d.innerHTML = '<button class="btn on" data-a="p">☕ Tee einschenken</button>';
-    d.querySelector('[data-a]').addEventListener('click', () => centerpiece.tap());
+    d.innerHTML = '<button class="btn on" data-a="sit">🪑 Zum Tee setzen</button><button class="btn" data-a="p">☕ Tee einschenken</button>';
+    d.querySelector('[data-a=sit]').addEventListener('click', sitDown);
+    d.querySelector('[data-a=p]').addEventListener('click', () => centerpiece.tap());
     box.appendChild(d);
   } else if (i < 0) {
     $('cnum').textContent = '♪'; $('cnum').style.background = '#9FE8D6';
@@ -2458,6 +2932,7 @@ $('tog').addEventListener('click', () => { $('card').classList.toggle('min'); $(
 const bgm = new Audio('banshu-ori-2.mp3'); bgm.loop = true; bgm.preload = 'none'; bgm.volume = 0;
 function toggleSound() { const on = AUDIO.toggle(); $('snd').textContent = on ? '♪' : '♪'; $('snd').classList.toggle('on', on); if (on) bgm.play().catch(() => {}); else bgm.pause(); }
 $('snd').addEventListener('click', toggleSound);
+$('up').addEventListener('click', () => leaveSeat(true));
 let hintShown = true;
 $('hint').innerHTML = IS_TOUCH
   ? '<span>»Weiter« – zum nächsten Raum</span><span>oder selbst gehen: linker Finger</span><span>umschauen: rechter</span>'
